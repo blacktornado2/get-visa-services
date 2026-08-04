@@ -27,6 +27,12 @@ describe("upsertCountry", () => {
     expect(onConflictDoUpdate).toHaveBeenCalled();
   });
 
+  it("writes to the database before revalidating, so the cache is never refreshed with stale data", async () => {
+    const { upsertCountry } = await import("./actions");
+    await upsertCountry(fixtures.find((c) => c.code === "fr"));
+    expect(onConflictDoUpdate.mock.invocationCallOrder[0]).toBeLessThan(revalidatePath.mock.invocationCallOrder[0]);
+  });
+
   it("revalidates the country page, the listing and the home page", async () => {
     const { upsertCountry } = await import("./actions");
     await upsertCountry(fixtures.find((c) => c.code === "fr"));
