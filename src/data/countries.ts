@@ -31,6 +31,10 @@ export type Country = {
   packages?: VisaPackage[];
   documents?: string[];
   faqs?: Faq[];
+  // Populated from the database after migration; components fall back to the
+  // /landmarks/ and /scenery/ paths when absent.
+  landmarkImageUrl?: string | null;
+  sceneryImageUrl?: string | null;
 };
 
 export const countries: Country[] = [
