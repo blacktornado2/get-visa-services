@@ -39,7 +39,7 @@ Design spec: `docs/superpowers/specs/2026-08-04-content-backend-design.md`
 | `src/server/blog/actions.ts` | `upsertPost`, `deletePost` Server Actions |
 | `src/server/blob.ts` | `createUploadToken` Server Action |
 | `scripts/seed.ts` | One-time migration from `.ts` files + image upload |
-| `middleware.ts` | Password gate on `/admin/*` |
+| `src/proxy.ts` | Password gate on `/admin/*` (Next 16 renamed `middleware` to `proxy`) |
 | `src/app/admin/page.tsx` | Country and post lists |
 | `src/app/admin/login/page.tsx` | Password form |
 | `src/app/admin/countries/[code]/page.tsx` | Country editor |
@@ -1702,7 +1702,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 }
 ```
 
-Note: this route is under `/api`, not `/admin`, so the middleware matcher does not cover it — it checks the cookie itself.
+Note: this route is under `/api`, not `/admin`, so the `src/proxy.ts` matcher does not cover it — it checks the cookie itself.
 
 - [ ] **Step 2: Write the image slot**
 
@@ -2387,7 +2387,7 @@ git commit -m "chore: retire static country and blog data files"
 
 ## Self-Review
 
-**Spec coverage.** Every spec section maps to a task: schema and JSONB split → Task 1; zod validation → Tasks 2 and 13; the `Country` contract and round-trip guarantee → Task 3; read layer → Tasks 4 and 13; `generateStaticParams` plus `revalidatePath` rendering → Tasks 6, 8 and 14; migration with round-trip verification → Task 5; images in Blob → Tasks 5 and 12; password middleware and `noindex` → Task 7; admin routes → Tasks 9, 10, 11 and 14; retiring the `.ts` files → Task 15. The spec's "no build-time fallback" decision is honoured by Task 6 doing nothing special on query failure. The spec's claim that no components change is corrected in the File Structure section and implemented in Task 6.
+**Spec coverage.** Every spec section maps to a task: schema and JSONB split → Task 1; zod validation → Tasks 2 and 13; the `Country` contract and round-trip guarantee → Task 3; read layer → Tasks 4 and 13; `generateStaticParams` plus `revalidatePath` rendering → Tasks 6, 8 and 14; migration with round-trip verification → Task 5; images in Blob → Tasks 5 and 12; password gate (`src/proxy.ts`) and `noindex` → Task 7; admin routes → Tasks 9, 10, 11 and 14; retiring the `.ts` files → Task 15. The spec's "no build-time fallback" decision is honoured by Task 6 doing nothing special on query failure. The spec's claim that no components change is corrected in the File Structure section and implemented in Task 6.
 
 **Type consistency.** `ActionResult` is defined once in Task 8 and imported by Task 14. `rowToCountry`/`countryToRow` names are used identically in Tasks 3, 4, 5 and 8. `rowToPost`/`postToRow` are consistent across Tasks 13 and 14. `RepeatableList` is created in Task 11 and reused by `BlockEditor` in Task 14. `CountryRow`, `NewCountryRow`, `BlogPostRow` and `NewBlogPostRow` are exported in Task 1 and consumed by name thereafter.
 
