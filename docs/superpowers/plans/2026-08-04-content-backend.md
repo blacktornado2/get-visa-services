@@ -1144,28 +1144,30 @@ export async function upsertCountry(input: unknown): Promise<ActionResult> {
     return { ok: false, error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
   }
 
-  const input = parsed.data;
+  // Named `data`, not `input` — re-declaring the parameter name here is a
+  // TS2300 duplicate-identifier error, not shadowing.
+  const data = parsed.data;
   const row = {
-    code: input.code,
-    name: input.name,
-    flag: input.flag,
-    region: input.region,
-    type: input.type,
-    entry: input.entry,
-    processing: input.processing,
-    processingDaysEstimate: input.processingDaysEstimate,
-    fee: input.fee,
-    evisa: input.evisa,
-    visaCategory: input.visaCategory,
-    difficulty: input.difficulty,
-    popular: input.popular,
-    notes: input.notes,
-    lengthOfStay: input.lengthOfStay ?? null,
-    landmarkImageUrl: input.landmarkImageUrl ?? null,
-    sceneryImageUrl: input.sceneryImageUrl ?? null,
-    packages: input.packages ?? null,
-    documents: input.documents ?? null,
-    faqs: input.faqs ?? null,
+    code: data.code,
+    name: data.name,
+    flag: data.flag,
+    region: data.region,
+    type: data.type,
+    entry: data.entry,
+    processing: data.processing,
+    processingDaysEstimate: data.processingDaysEstimate,
+    fee: data.fee,
+    evisa: data.evisa,
+    visaCategory: data.visaCategory,
+    difficulty: data.difficulty,
+    popular: data.popular,
+    notes: data.notes,
+    lengthOfStay: data.lengthOfStay ?? null,
+    landmarkImageUrl: data.landmarkImageUrl ?? null,
+    sceneryImageUrl: data.sceneryImageUrl ?? null,
+    packages: data.packages ?? null,
+    documents: data.documents ?? null,
+    faqs: data.faqs ?? null,
     updatedAt: new Date(),
   };
   await db.insert(countries).values(row).onConflictDoUpdate({ target: countries.code, set: row });
