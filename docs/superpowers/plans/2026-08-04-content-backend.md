@@ -1809,6 +1809,64 @@ git commit -m "feat: upload country images to Vercel Blob from admin"
 - Consumes: `BlogPost`, `BlogBlock` from `@/data/blog-posts`; `BlogPostRow`
 - Produces: `blogPostInputSchema`; `rowToPost`, `postToRow`; `getPublishedPosts()`, `getPostBySlug(slug)`, `getFeaturedPost()`
 
+- [ ] **Step 0: Extract the shared date helpers**
+
+`PostForm` in Task 14 is a client component and cannot import `mappers.ts` (which transitively imports Drizzle). Both need the same date conversion, so it lives in a dependency-free module.
+
+Create `src/lib/blog-dates.ts`:
+
+```ts
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "28 Jun 2026" -> "2026-06-28" */
+export function parseDisplayDate(display: string): string {
+  const [day, month, year] = display.trim().split(/\s+/);
+  const index = MONTHS.indexOf(month);
+  if (index < 0) throw new Error(`Unrecognised month in date: ${display}`);
+  return `${year}-${String(index + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
+}
+
+/** "2026-06-28" -> "28 Jun 2026" */
+export function formatDisplayDate(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
+}
+```
+
+Create `src/lib/blog-dates.test.ts`:
+
+```ts
+import { describe, it, expect } from "vitest";
+import { parseDisplayDate, formatDisplayDate } from "./blog-dates";
+
+describe("blog dates", () => {
+  it("parses a display date into an ISO date", () => {
+    expect(parseDisplayDate("28 Jun 2026")).toBe("2026-06-28");
+  });
+
+  it("zero-pads single-digit days", () => {
+    expect(parseDisplayDate("5 Jan 2026")).toBe("2026-01-05");
+  });
+
+  it("formats an ISO date back for display", () => {
+    expect(formatDisplayDate("2026-06-28")).toBe("28 Jun 2026");
+  });
+
+  it("round-trips every month", () => {
+    for (let m = 1; m <= 12; m++) {
+      const iso = `2026-${String(m).padStart(2, "0")}-15`;
+      expect(parseDisplayDate(formatDisplayDate(iso))).toBe(iso);
+    }
+  });
+
+  it("throws on an unrecognised month", () => {
+    expect(() => parseDisplayDate("28 Xyz 2026")).toThrow(/Unrecognised month/);
+  });
+});
+```
+
+Run: `npx vitest run src/lib/blog-dates.test.ts` — expect PASS, 5 tests.
+
 - [ ] **Step 1: Write the zod schema**
 
 Create `src/server/schema/blog.ts`:
@@ -1880,20 +1938,7 @@ Create `src/server/blog/mappers.ts`:
 ```ts
 import type { BlogPost } from "@/data/blog-posts";
 import type { BlogPostRow, NewBlogPostRow } from "@/server/db/schema";
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-export function parseDisplayDate(display: string): string {
-  const [day, month, year] = display.trim().split(/\s+/);
-  const index = MONTHS.indexOf(month);
-  if (index < 0) throw new Error(`Unrecognised month in date: ${display}`);
-  return `${year}-${String(index + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
-}
-
-export function formatDisplayDate(iso: string): string {
-  const [year, month, day] = iso.split("-");
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
-}
+import { formatDisplayDate, parseDisplayDate } from "@/lib/blog-dates";
 
 export function rowToPost(row: BlogPostRow): BlogPost {
   return {
@@ -2172,6 +2217,7 @@ import type { BlogPost, BlogBlock } from "@/data/blog-posts";
 import { upsertPost } from "@/server/blog/actions";
 import { Field, CheckField } from "./Field";
 import { BlockEditor } from "./BlockEditor";
+import { parseDisplayDate } from "@/lib/blog-dates";
 
 export function PostForm({ post, isFeatured }: { post: BlogPost; isFeatured: boolean }) {
   const [blocks, setBlocks] = useState<BlogBlock[]>(post.content);
@@ -2201,7 +2247,7 @@ export function PostForm({ post, isFeatured }: { post: BlogPost; isFeatured: boo
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Title" name="title" defaultValue={post.title} />
         <Field label="Read time" name="readTime" defaultValue={post.readTime} />
-        <Field label="Published date" name="publishedAt" type="date" defaultValue={toIso(post.date)} />
+        <Field label="Published date" name="publishedAt" type="date" defaultValue={parseDisplayDate(post.date)} />
         <Field label="Hero image URL" name="heroImageUrl" defaultValue={post.imageSeed.startsWith("http") ? post.imageSeed : ""} />
         <Field label="Excerpt" name="excerpt" defaultValue={post.excerpt} />
       </div>
@@ -2224,13 +2270,6 @@ export function PostForm({ post, isFeatured }: { post: BlogPost; isFeatured: boo
       </div>
     </form>
   );
-}
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-function toIso(display: string): string {
-  const [day, month, year] = display.trim().split(/\s+/);
-  return `${year}-${String(MONTHS.indexOf(month) + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
 }
 ```
 
