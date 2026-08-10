@@ -24,7 +24,12 @@ export function CountryForm({ country }: { country: Country }) {
       type: String(formData.get("type")),
       entry: String(formData.get("entry")),
       processing: String(formData.get("processing")),
-      processingDaysEstimate: Number(formData.get("processingDaysEstimate")),
+      // An emptied field yields "" from FormData; Number("") is 0, not NaN, so an
+      // empty input would otherwise silently save as "0 days" instead of failing
+      // validation. Forcing NaN here lets countryInputSchema's z.number() reject it
+      // with a visible error like every other invalid entry.
+      processingDaysEstimate:
+        formData.get("processingDaysEstimate") === "" ? NaN : Number(formData.get("processingDaysEstimate")),
       fee: String(formData.get("fee")),
       evisa: formData.get("evisa") === "on",
       visaCategory: String(formData.get("visaCategory")),
