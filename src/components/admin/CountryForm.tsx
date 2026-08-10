@@ -23,35 +23,43 @@ export function CountryForm({ country }: { country: Country }) {
   async function onSubmit(formData: FormData) {
     setSaving(true);
     setStatus(null);
-    const result = await upsertCountry({
-      code: country.code,
-      name: String(formData.get("name")),
-      flag: String(formData.get("flag")),
-      region: String(formData.get("region")),
-      type: String(formData.get("type")),
-      entry: String(formData.get("entry")),
-      processing: String(formData.get("processing")),
-      // An emptied field yields "" from FormData; Number("") is 0, not NaN, so an
-      // empty input would otherwise silently save as "0 days" instead of failing
-      // validation. Forcing NaN here lets countryInputSchema's z.number() reject it
-      // with a visible error like every other invalid entry.
-      processingDaysEstimate:
-        formData.get("processingDaysEstimate") === "" ? NaN : Number(formData.get("processingDaysEstimate")),
-      fee: String(formData.get("fee")),
-      evisa: formData.get("evisa") === "on",
-      visaCategory: String(formData.get("visaCategory")),
-      difficulty: String(formData.get("difficulty")),
-      popular: formData.get("popular") === "on",
-      notes: String(formData.get("notes")),
-      lengthOfStay: String(formData.get("lengthOfStay")) || null,
-      landmarkImageUrl: landmarkUrl,
-      sceneryImageUrl: sceneryUrl,
-      packages: packages.length ? packages : null,
-      documents: documents.length ? documents : null,
-      faqs: faqs.length ? faqs : null,
-    });
-    setSaving(false);
-    setStatus(result.ok ? "Saved" : result.error);
+    try {
+      const result = await upsertCountry({
+        code: country.code,
+        name: String(formData.get("name")),
+        flag: String(formData.get("flag")),
+        region: String(formData.get("region")),
+        type: String(formData.get("type")),
+        entry: String(formData.get("entry")),
+        processing: String(formData.get("processing")),
+        // An emptied field yields "" from FormData; Number("") is 0, not NaN, so an
+        // empty input would otherwise silently save as "0 days" instead of failing
+        // validation. Forcing NaN here lets countryInputSchema's z.number() reject it
+        // with a visible error like every other invalid entry.
+        processingDaysEstimate:
+          formData.get("processingDaysEstimate") === "" ? NaN : Number(formData.get("processingDaysEstimate")),
+        fee: String(formData.get("fee")),
+        evisa: formData.get("evisa") === "on",
+        visaCategory: String(formData.get("visaCategory")),
+        difficulty: String(formData.get("difficulty")),
+        popular: formData.get("popular") === "on",
+        notes: String(formData.get("notes")),
+        lengthOfStay: String(formData.get("lengthOfStay")) || null,
+        landmarkImageUrl: landmarkUrl,
+        sceneryImageUrl: sceneryUrl,
+        packages: packages.length ? packages : null,
+        documents: documents.length ? documents : null,
+        faqs: faqs.length ? faqs : null,
+      });
+      setStatus(result.ok ? "Saved" : result.error);
+    } catch {
+      // upsertCountry's assertAdmin() throws rather than returning a result —
+      // reachable if the session cookie expired or the password was rotated
+      // while this form was open.
+      setStatus("Your session has expired. Please log in again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (

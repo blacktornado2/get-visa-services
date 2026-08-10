@@ -15,23 +15,31 @@ export function PostForm({ post, isFeatured }: { post: BlogPost; isFeatured: boo
   async function onSubmit(formData: FormData) {
     setSaving(true);
     setStatus(null);
-    const result = await upsertPost({
-      slug: post.slug,
-      title: String(formData.get("title")),
-      excerpt: String(formData.get("excerpt")),
-      readTime: String(formData.get("readTime")),
-      publishedAt: String(formData.get("publishedAt")),
-      heroImageUrl: String(formData.get("heroImageUrl")) || null,
-      content: blocks,
-      // No draft workflow exists anywhere in this admin — every post is
-      // published on save. A "Published" checkbox here would be a control
-      // that looks functional but silently discards its own state, since
-      // nothing reads isPublished back into the form.
-      isPublished: true,
-      isFeatured: formData.get("isFeatured") === "on",
-    });
-    setSaving(false);
-    setStatus(result.ok ? "Saved" : result.error);
+    try {
+      const result = await upsertPost({
+        slug: post.slug,
+        title: String(formData.get("title")),
+        excerpt: String(formData.get("excerpt")),
+        readTime: String(formData.get("readTime")),
+        publishedAt: String(formData.get("publishedAt")),
+        heroImageUrl: String(formData.get("heroImageUrl")) || null,
+        content: blocks,
+        // No draft workflow exists anywhere in this admin — every post is
+        // published on save. A "Published" checkbox here would be a control
+        // that looks functional but silently discards its own state, since
+        // nothing reads isPublished back into the form.
+        isPublished: true,
+        isFeatured: formData.get("isFeatured") === "on",
+      });
+      setStatus(result.ok ? "Saved" : result.error);
+    } catch {
+      // upsertPost's assertAdmin() throws rather than returning a result —
+      // reachable if the session cookie expired or the password was rotated
+      // while this form was open.
+      setStatus("Your session has expired. Please log in again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
