@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Country } from "@/data/countries";
 import { upsertCountry } from "@/server/countries/actions";
 import { Field, SelectField, CheckField } from "./Field";
+import { RepeatableList } from "./RepeatableList";
 
 const REGIONS = ["europe", "americas", "asia", "middleeast", "africa"] as const;
 const CATEGORIES = ["evisa", "arrival", "embassy"] as const;
@@ -12,6 +13,9 @@ const DIFFICULTIES = ["Easy", "Moderate", "Hard"] as const;
 export function CountryForm({ country }: { country: Country }) {
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [packages, setPackages] = useState(country.packages ?? []);
+  const [documents, setDocuments] = useState(country.documents ?? []);
+  const [faqs, setFaqs] = useState(country.faqs ?? []);
 
   async function onSubmit(formData: FormData) {
     setSaving(true);
@@ -39,9 +43,9 @@ export function CountryForm({ country }: { country: Country }) {
       lengthOfStay: String(formData.get("lengthOfStay")) || null,
       landmarkImageUrl: country.landmarkImageUrl ?? null,
       sceneryImageUrl: country.sceneryImageUrl ?? null,
-      packages: country.packages ?? null,
-      documents: country.documents ?? null,
-      faqs: country.faqs ?? null,
+      packages: packages.length ? packages : null,
+      documents: documents.length ? documents : null,
+      faqs: faqs.length ? faqs : null,
     });
     setSaving(false);
     setStatus(result.ok ? "Saved" : result.error);
@@ -73,6 +77,75 @@ export function CountryForm({ country }: { country: Country }) {
         <CheckField label="e-Visa" name="evisa" defaultChecked={country.evisa} />
         <CheckField label="Popular" name="popular" defaultChecked={country.popular} />
       </div>
+
+      <RepeatableList
+        label="Packages"
+        items={packages}
+        emptyItem={() => ({ name: "", price: "", features: [] })}
+        onChange={setPackages}
+        renderItem={(pkg, update) => (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <input
+              value={pkg.name}
+              onChange={(e) => update({ ...pkg, name: e.target.value })}
+              placeholder="Package name"
+              className="rounded-btn border border-card-border bg-background px-3 py-2 text-sm text-foreground"
+            />
+            <input
+              value={pkg.price}
+              onChange={(e) => update({ ...pkg, price: e.target.value })}
+              placeholder="₹3,000 + GST"
+              className="rounded-btn border border-card-border bg-background px-3 py-2 text-sm text-foreground"
+            />
+            <textarea
+              value={pkg.features.join("\n")}
+              onChange={(e) => update({ ...pkg, features: e.target.value.split("\n").filter(Boolean) })}
+              rows={5}
+              placeholder="One feature per line"
+              className="rounded-btn border border-card-border bg-background px-3 py-2 text-sm text-foreground sm:col-span-2"
+            />
+          </div>
+        )}
+      />
+
+      <RepeatableList
+        label="Required documents"
+        items={documents}
+        emptyItem={() => ""}
+        onChange={setDocuments}
+        renderItem={(doc, update) => (
+          <input
+            value={doc}
+            onChange={(e) => update(e.target.value)}
+            placeholder="Passport valid 6 months"
+            className="w-full rounded-btn border border-card-border bg-background px-3 py-2 text-sm text-foreground"
+          />
+        )}
+      />
+
+      <RepeatableList
+        label="FAQs"
+        items={faqs}
+        emptyItem={() => ({ question: "", answer: "" })}
+        onChange={setFaqs}
+        renderItem={(faq, update) => (
+          <div className="space-y-2">
+            <input
+              value={faq.question}
+              onChange={(e) => update({ ...faq, question: e.target.value })}
+              placeholder="Question"
+              className="w-full rounded-btn border border-card-border bg-background px-3 py-2 text-sm text-foreground"
+            />
+            <textarea
+              value={faq.answer}
+              onChange={(e) => update({ ...faq, answer: e.target.value })}
+              rows={3}
+              placeholder="Answer"
+              className="w-full rounded-btn border border-card-border bg-background px-3 py-2 text-sm text-foreground"
+            />
+          </div>
+        )}
+      />
 
       <div className="mt-6 flex items-center gap-4">
         <button
