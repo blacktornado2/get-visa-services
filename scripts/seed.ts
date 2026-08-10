@@ -1,0 +1,63 @@
+import "dotenv/config";
+import { countries as fixtures } from "../src/data/countries";
+import { countryToRow } from "../src/server/countries/mappers";
+import { getAllCountries } from "../src/server/countries/queries";
+import { db } from "../src/server/db/client";
+import { countries } from "../src/server/db/schema";
+import { uploadCountryImages } from "./upload-images";
+
+// Postgres jsonb does not preserve object key order (it's undefined by the jsonb
+// spec — see https://www.postgresql.org/docs/current/datatype-json.html), so a
+// value stored as `{question, answer}` can legitimately read back as
+// `{answer, question}`. A plain JSON.stringify comparison is key-order-sensitive
+// and would flag that as a mismatch even though the data is identical. This
+// stringifies with object keys sorted (arrays keep their original order, since
+// array order *is* semantically meaningful) so the comparison reflects actual
+// data equality rather than incidental key ordering.
+function stableStringify(value: unknown): string {
+  return JSON.stringify(value, (_key, val) => {
+    if (val && typeof val === "object" && !Array.isArray(val)) {
+      return Object.fromEntries(Object.entries(val).sort(([a], [b]) => a.localeCompare(b)));
+    }
+    return val;
+  });
+}
+
+async function main() {
+  const { landmarks, scenery } = await uploadCountryImages();
+
+  const rows = fixtures.map((country) =>
+    countryToRow({
+      ...country,
+      landmarkImageUrl: landmarks.get(country.code) ?? null,
+      sceneryImageUrl: scenery.get(country.code) ?? null,
+    })
+  );
+
+  await db.delete(countries);
+  await db.insert(countries).values(rows);
+  console.log(`inserted ${rows.length} countries`);
+
+  // Verification: every country must read back identical to its fixture,
+  // ignoring the image urls the seed just added.
+  const stored = await getAllCountries();
+  if (stored.length !== fixtures.length) {
+    throw new Error(`expected ${fixtures.length} countries, database has ${stored.length}`);
+  }
+  for (const original of fixtures) {
+    const found = stored.find((c) => c.code === original.code);
+    if (!found) throw new Error(`missing country ${original.code}`);
+    const content = { ...found };
+    delete content.landmarkImageUrl;
+    delete content.sceneryImageUrl;
+    if (stableStringify(content) !== stableStringify(original)) {
+      throw new Error(`country ${original.code} does not match its fixture after round-trip`);
+    }
+  }
+  console.log("verified: all countries round-trip identically");
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
