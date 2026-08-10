@@ -90,7 +90,27 @@ export async function upsertCountry(input: unknown): Promise<ActionResult> {
 
 export async function deleteCountry(code: string): Promise<ActionResult> {
   await assertAdmin();
+
+  const existing = await db
+    .select({ landmarkImageUrl: countries.landmarkImageUrl, sceneryImageUrl: countries.sceneryImageUrl })
+    .from(countries)
+    .where(eq(countries.code, code));
+
   await db.delete(countries).where(eq(countries.code, code));
+
+  const staleUrls = [existing[0]?.landmarkImageUrl, existing[0]?.sceneryImageUrl].filter(
+    (url): url is string => !!url
+  );
+  if (staleUrls.length > 0) {
+    try {
+      await del(staleUrls);
+    } catch (error) {
+      // A leftover blob is harmless clutter, not a correctness problem —
+      // don't fail the delete over it. Log for visibility only.
+      console.error("Failed to delete blob(s) after country delete:", error);
+    }
+  }
+
   revalidateCountry(code);
   return { ok: true };
 }

@@ -151,4 +151,33 @@ describe("deleteCountry", () => {
     expect(del).toHaveBeenCalled();
     expect(revalidatePath.mock.calls.map((c) => c[0])).toContain("/countries");
   });
+
+  it("deletes the country's blob(s) once the row is gone", async () => {
+    selectResult = [
+      { landmarkImageUrl: "https://blob.example/landmarks/fr.jpg", sceneryImageUrl: "https://blob.example/scenery/fr.jpg" },
+    ];
+    const { deleteCountry } = await import("./actions");
+    const result = await deleteCountry("fr");
+    expect(result.ok).toBe(true);
+    expect(blobDel).toHaveBeenCalledWith([
+      "https://blob.example/landmarks/fr.jpg",
+      "https://blob.example/scenery/fr.jpg",
+    ]);
+  });
+
+  it("does not call blob delete when the country had no images", async () => {
+    selectResult = [{ landmarkImageUrl: null, sceneryImageUrl: null }];
+    const { deleteCountry } = await import("./actions");
+    const result = await deleteCountry("fr");
+    expect(result.ok).toBe(true);
+    expect(blobDel).not.toHaveBeenCalled();
+  });
+
+  it("does not fail the delete when blob deletion throws", async () => {
+    selectResult = [{ landmarkImageUrl: "https://blob.example/landmarks/fr.jpg", sceneryImageUrl: null }];
+    blobDel.mockRejectedValueOnce(new Error("blob store unreachable"));
+    const { deleteCountry } = await import("./actions");
+    const result = await deleteCountry("fr");
+    expect(result.ok).toBe(true);
+  });
 });

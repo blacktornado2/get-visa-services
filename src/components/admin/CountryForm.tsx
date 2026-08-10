@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Country } from "@/data/types";
-import { upsertCountry } from "@/server/countries/actions";
+import { upsertCountry, deleteCountry } from "@/server/countries/actions";
 import { Field, SelectField, CheckField } from "./Field";
 import { RepeatableList } from "./RepeatableList";
 import { ImageSlot } from "./ImageSlot";
@@ -12,8 +13,10 @@ const CATEGORIES = ["evisa", "arrival", "embassy"] as const;
 const DIFFICULTIES = ["Easy", "Moderate", "Hard"] as const;
 
 export function CountryForm({ country }: { country: Country }) {
+  const router = useRouter();
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [packages, setPackages] = useState(country.packages ?? []);
   const [documents, setDocuments] = useState(country.documents ?? []);
   const [faqs, setFaqs] = useState(country.faqs ?? []);
@@ -59,6 +62,24 @@ export function CountryForm({ country }: { country: Country }) {
       setStatus("Your session has expired. Please log in again.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function onDelete() {
+    if (!window.confirm(`Delete ${country.name}? This cannot be undone.`)) return;
+    setDeleting(true);
+    setStatus(null);
+    try {
+      const result = await deleteCountry(country.code);
+      if (result.ok) {
+        router.push("/admin");
+        return;
+      }
+      setStatus(result.error);
+    } catch {
+      setStatus("Your session has expired. Please log in again.");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -166,12 +187,23 @@ export function CountryForm({ country }: { country: Country }) {
       <div className="mt-6 flex items-center gap-4">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || deleting}
           className="rounded-btn bg-[linear-gradient(135deg,var(--gradient-cta-start),var(--gradient-cta-end))] px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
         >
           {saving ? "Saving…" : "Save"}
         </button>
         {status && <span className="text-sm text-foreground-secondary">{status}</span>}
+      </div>
+
+      <div className="mt-10 border-t border-card-border pt-6">
+        <button
+          type="button"
+          onClick={onDelete}
+          disabled={saving || deleting}
+          className="rounded-btn border border-difficulty-hard px-6 py-2.5 text-sm font-semibold text-difficulty-hard disabled:opacity-60"
+        >
+          {deleting ? "Deleting…" : "Delete this country"}
+        </button>
       </div>
     </form>
   );

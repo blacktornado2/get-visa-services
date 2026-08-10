@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { BlogPost, BlogBlock } from "@/data/types";
-import { upsertPost } from "@/server/blog/actions";
+import { upsertPost, deletePost } from "@/server/blog/actions";
 import { Field, CheckField } from "./Field";
 import { BlockEditor } from "./BlockEditor";
 import { parseDisplayDate } from "@/lib/blog-dates";
 
 export function PostForm({ post, isFeatured }: { post: BlogPost; isFeatured: boolean }) {
+  const router = useRouter();
   const [blocks, setBlocks] = useState<BlogBlock[]>(post.content);
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   async function onSubmit(formData: FormData) {
     setSaving(true);
@@ -42,6 +45,24 @@ export function PostForm({ post, isFeatured }: { post: BlogPost; isFeatured: boo
     }
   }
 
+  async function onDelete() {
+    if (!window.confirm(`Delete "${post.title}"? This cannot be undone.`)) return;
+    setDeleting(true);
+    setStatus(null);
+    try {
+      const result = await deletePost(post.slug);
+      if (result.ok) {
+        router.push("/admin");
+        return;
+      }
+      setStatus(result.error);
+    } catch {
+      setStatus("Your session has expired. Please log in again.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
     <form action={onSubmit} className="rounded-card border border-card-border bg-surface p-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -60,12 +81,23 @@ export function PostForm({ post, isFeatured }: { post: BlogPost; isFeatured: boo
       <div className="mt-6 flex items-center gap-4">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || deleting}
           className="rounded-btn bg-[linear-gradient(135deg,var(--gradient-cta-start),var(--gradient-cta-end))] px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
         >
           {saving ? "Saving…" : "Save"}
         </button>
         {status && <span className="text-sm text-foreground-secondary">{status}</span>}
+      </div>
+
+      <div className="mt-10 border-t border-card-border pt-6">
+        <button
+          type="button"
+          onClick={onDelete}
+          disabled={saving || deleting}
+          className="rounded-btn border border-difficulty-hard px-6 py-2.5 text-sm font-semibold text-difficulty-hard disabled:opacity-60"
+        >
+          {deleting ? "Deleting…" : "Delete this post"}
+        </button>
       </div>
     </form>
   );
