@@ -26,6 +26,11 @@ function stableStringify(value: unknown): string {
 async function main() {
   const { landmarks, scenery } = await uploadCountryImages();
 
+  for (const country of fixtures) {
+    if (!landmarks.has(country.code)) console.warn(`no landmark image uploaded for ${country.code}`);
+    if (!scenery.has(country.code)) console.warn(`no scenery image uploaded for ${country.code}`);
+  }
+
   const rows = fixtures.map((country) =>
     countryToRow({
       ...country,
@@ -34,8 +39,10 @@ async function main() {
     })
   );
 
-  await db.delete(countries);
-  await db.insert(countries).values(rows);
+  // neon-http has no db.transaction() support; db.batch() is its atomic
+  // alternative (one HTTP round trip via Neon's transaction API), so a failure
+  // partway through can't leave the table deleted but not reinserted.
+  await db.batch([db.delete(countries), db.insert(countries).values(rows)]);
   console.log(`inserted ${rows.length} countries`);
 
   // Verification: every country must read back identical to its fixture,

@@ -9,7 +9,11 @@ async function uploadDir(dir: string): Promise<Map<string, string>> {
   const urls = new Map<string, string>();
   for (const file of files.filter((f) => f.endsWith(".jpg"))) {
     const body = await readFile(path.join(PUBLIC, dir, file));
-    const blob = await put(`${dir}/${file}`, body, { access: "public", contentType: "image/jpeg" });
+    const blob = await put(`${dir}/${file}`, body, {
+      access: "public",
+      contentType: "image/jpeg",
+      addRandomSuffix: false,
+    });
     urls.set(path.basename(file, ".jpg"), blob.url);
     console.log(`uploaded ${dir}/${file}`);
   }
