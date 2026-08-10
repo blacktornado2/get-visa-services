@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { getAllCountries } from "@/server/countries/queries";
+import { getPublishedPosts } from "@/server/blog/queries";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHome() {
-  const countries = await getAllCountries();
+  const [countries, posts] = await Promise.all([getAllCountries(), getPublishedPosts()]);
 
   return (
     <div>
@@ -23,6 +24,18 @@ export default async function AdminHome() {
               <span className="text-foreground-secondary">
                 {country.fee} · {country.processing}
               </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="mt-10 font-display text-xl font-semibold text-foreground">Blog posts ({posts.length})</h2>
+      <ul className="mt-4 divide-y divide-card-border rounded-card border border-card-border bg-surface">
+        {posts.map((post) => (
+          <li key={post.slug}>
+            <Link href={`/admin/blog/${post.slug}`} className="flex justify-between px-5 py-3 text-sm hover:bg-accent/5">
+              <span className="text-foreground">{post.title}</span>
+              <span className="text-foreground-secondary">{post.date}</span>
             </Link>
           </li>
         ))}

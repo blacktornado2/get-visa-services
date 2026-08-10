@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { featuredPost, posts } from "@/data/blog-posts";
-
-const allPosts = [featuredPost, ...posts];
+import { getPostBySlug, getPublishedPosts } from "@/server/blog/queries";
 
 // "28 Jun 2026" → "2026-06-28" for JSON-LD/OG dates
 function toIsoDate(date: string): string {
   return new Date(`${date} 12:00 UTC`).toISOString().slice(0, 10);
 }
 
-export function generateStaticParams() {
-  return allPosts.map((post) => ({ slug: post.slug }));
+export async function generateStaticParams() {
+  const posts = await getPublishedPosts();
+  return posts.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -20,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = allPosts.find((p) => p.slug === slug);
+  const post = await getPostBySlug(slug);
   if (!post) return {};
 
   return {
@@ -40,7 +39,7 @@ export async function generateMetadata({
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = allPosts.find((p) => p.slug === slug);
+  const post = await getPostBySlug(slug);
   if (!post) notFound();
 
   const articleJsonLd = {

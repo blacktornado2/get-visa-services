@@ -13,7 +13,10 @@ export const blogPostInputSchema = z.object({
   excerpt: z.string().min(1),
   readTime: z.string().min(1),
   publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD"),
-  heroImageUrl: z.string().url().nullable().optional(),
+  // Not .url() — this field also holds legacy picsum seed strings (e.g.
+  // "schengen-travel") for posts that haven't had a real image uploaded yet,
+  // and must stay saveable as-is until they do.
+  heroImageUrl: z.string().min(1).nullable().optional(),
   content: z.array(blogBlockSchema).min(1),
   isPublished: z.boolean(),
   isFeatured: z.boolean(),

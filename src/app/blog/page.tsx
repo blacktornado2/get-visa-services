@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BlogCard } from "@/components/BlogCard";
 import { Reveal } from "@/components/Reveal";
-import { featuredPost, posts } from "@/data/blog-posts";
+import { getFeaturedPost, getPublishedPosts } from "@/server/blog/queries";
 
 export const metadata: Metadata = {
   title: "Visa Insights & Guides — The GVS Blog",
@@ -16,7 +16,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const [featuredPost, allPosts] = await Promise.all([getFeaturedPost(), getPublishedPosts()]);
+  const posts = allPosts.filter((p) => p.slug !== featuredPost?.slug);
+
   return (
     <>
       <section className="bg-[linear-gradient(135deg,var(--gradient-hero-start),var(--gradient-hero-end))] px-8 py-[140px] pb-[72px] text-white">
@@ -27,9 +30,11 @@ export default function BlogPage() {
       </section>
 
       <section className="mx-auto max-w-[1200px] px-8 py-[100px]">
-        <Reveal>
-          <BlogCard post={featuredPost} featured />
-        </Reveal>
+        {featuredPost && (
+          <Reveal>
+            <BlogCard post={featuredPost} featured />
+          </Reveal>
+        )}
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
           {posts.map((post, i) => (
             <Reveal key={post.slug} delay={(i % 3) * 120}>
