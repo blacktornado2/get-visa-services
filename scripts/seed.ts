@@ -3,8 +3,10 @@ import { countries as fixtures } from "../src/data/countries";
 import { countryToRow } from "../src/server/countries/mappers";
 import { getAllCountries } from "../src/server/countries/queries";
 import { db } from "../src/server/db/client";
-import { countries } from "../src/server/db/schema";
+import { blogPosts, countries } from "../src/server/db/schema";
 import { uploadCountryImages } from "./upload-images";
+import { featuredPost, posts } from "../src/data/blog-posts";
+import { postToRow } from "../src/server/blog/mappers";
 
 // Postgres jsonb does not preserve object key order (it's undefined by the jsonb
 // spec — see https://www.postgresql.org/docs/current/datatype-json.html), so a
@@ -66,6 +68,13 @@ async function main() {
     }
   }
   console.log("verified: all countries round-trip identically");
+
+  await db.delete(blogPosts);
+  await db.insert(blogPosts).values([
+    postToRow(featuredPost, { isFeatured: true, isPublished: true }),
+    ...posts.map((post) => postToRow(post, { isFeatured: false, isPublished: true })),
+  ]);
+  console.log(`inserted ${posts.length + 1} blog posts`);
 }
 
 main().catch((error) => {

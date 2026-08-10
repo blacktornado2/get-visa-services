@@ -1,0 +1,22 @@
+import { z } from "zod";
+
+export const blogBlockSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("paragraph"), text: z.string().min(1) }),
+  z.object({ type: z.literal("heading"), text: z.string().min(1) }),
+  z.object({ type: z.literal("list"), items: z.array(z.string().min(1)).min(1) }),
+  z.object({ type: z.literal("image"), seed: z.string(), alt: z.string() }),
+]);
+
+export const blogPostInputSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/, "Lowercase letters, numbers and hyphens only"),
+  title: z.string().min(1),
+  excerpt: z.string().min(1),
+  readTime: z.string().min(1),
+  publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD"),
+  heroImageUrl: z.string().url().nullable().optional(),
+  content: z.array(blogBlockSchema).min(1),
+  isPublished: z.boolean(),
+  isFeatured: z.boolean(),
+});
+
+export type BlogPostInput = z.infer<typeof blogPostInputSchema>;
