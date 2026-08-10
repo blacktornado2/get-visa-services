@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { featuredPost } from "@/data/blog-posts";
+import { featuredPost } from "@/server/__fixtures__/blog-posts";
 
 const onConflictDoUpdate = vi.fn(async () => undefined);
 const values = vi.fn(() => ({ onConflictDoUpdate }));

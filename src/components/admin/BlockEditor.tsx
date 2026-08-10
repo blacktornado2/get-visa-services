@@ -1,6 +1,6 @@
 "use client";
 
-import type { BlogBlock } from "@/data/blog-posts";
+import type { BlogBlock } from "@/data/types";
 import { RepeatableList } from "./RepeatableList";
 
 const INPUT = "w-full rounded-btn border border-card-border bg-background px-3 py-2 text-sm text-foreground";

@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { blogPosts } from "@/server/db/schema";
-import type { BlogPost } from "@/data/blog-posts";
+import type { BlogPost } from "@/data/types";
 import { rowToPost } from "./mappers";
 
 export async function getPublishedPosts(): Promise<BlogPost[]> {

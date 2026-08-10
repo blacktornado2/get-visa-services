@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Check, TriangleAlert, FileText, LogIn, Clock, IndianRupee, CalendarCheck, Gauge, CalendarRange, type LucideIcon } from "lucide-react";
 import { notFound } from "next/navigation";
-import type { Country } from "@/data/countries";
+import type { Country } from "@/data/types";
 import { getAllCountries, getCountryByCode } from "@/server/countries/queries";
 import { VisaByDate } from "@/components/VisaByDate";
 import { FaqAccordion } from "@/components/FaqAccordion";

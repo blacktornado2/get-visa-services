@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Country } from "@/data/countries";
+import type { Country } from "@/data/types";
 import { upsertCountry } from "@/server/countries/actions";
 import { Field, SelectField, CheckField } from "./Field";
 import { RepeatableList } from "./RepeatableList";

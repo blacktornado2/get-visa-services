@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
-import { countries } from "@/data/countries";
-import { featuredPost, posts } from "@/data/blog-posts";
+import { getAllCountries } from "@/server/countries/queries";
+import { getPublishedPosts } from "@/server/blog/queries";
 
 const BASE = "https://getvisaservices.in";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [countries, posts] = await Promise.all([getAllCountries(), getPublishedPosts()]);
+
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${BASE}/countries`, changeFrequency: "weekly", priority: 0.9 },
@@ -22,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const blogRoutes: MetadataRoute.Sitemap = [featuredPost, ...posts].map((post) => ({
+  const blogRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${BASE}/blog/${post.slug}`,
     changeFrequency: "yearly",
     priority: 0.6,

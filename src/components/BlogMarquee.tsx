@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BlogCard } from "@/components/BlogCard";
 import { Reveal } from "@/components/Reveal";
-import type { BlogPost } from "@/data/blog-posts";
+import type { BlogPost } from "@/data/types";
 
 export function BlogMarquee({ posts: allPosts }: { posts: BlogPost[] }) {
   return (

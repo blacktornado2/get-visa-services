@@ -1,4 +1,4 @@
-import type { Country } from "@/data/countries";
+import type { Country } from "@/data/types";
 
 export type CountryFilters = {
   search: string;

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { Country } from "@/data/countries";
+import type { Country } from "@/data/types";
 import { getVisaByDate, formatVisaByDate } from "@/lib/visa-dates";
 
 const difficultyColor: Record<Country["difficulty"], string> = {

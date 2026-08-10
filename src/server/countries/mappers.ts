@@ -1,4 +1,4 @@
-import type { Country, CountryRegion, Difficulty, VisaCategory } from "@/data/countries";
+import type { Country, CountryRegion, Difficulty, VisaCategory } from "@/data/types";
 import type { CountryRow, NewCountryRow } from "@/server/db/schema";
 
 export function rowToCountry(row: CountryRow): Country {

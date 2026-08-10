@@ -1,18 +1,4 @@
-export type BlogBlock =
-  | { type: "paragraph"; text: string }
-  | { type: "heading"; text: string }
-  | { type: "image"; seed: string; alt: string }
-  | { type: "list"; items: string[] };
-
-export type BlogPost = {
-  slug: string;
-  title: string;
-  date: string;
-  readTime: string;
-  excerpt: string;
-  imageSeed: string;
-  content: BlogBlock[];
-};
+import type { BlogPost } from "@/data/types";
 
 export const featuredPost: BlogPost = {
   slug: "schengen-visa-2026-complete-guide",

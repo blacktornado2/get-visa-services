@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Check } from "lucide-react";
-import type { VisaPackage } from "@/data/countries";
+import type { VisaPackage } from "@/data/types";
 
 // "Standard Visa Package" -> "Standard". Falls back to the full name if it
 // doesn't follow the convention, so an unusually named package still reads fine.

@@ -1,7 +1,7 @@
 import { eq, asc } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { countries } from "@/server/db/schema";
-import type { Country } from "@/data/countries";
+import type { Country } from "@/data/types";
 import { rowToCountry } from "./mappers";
 
 export async function getAllCountries(): Promise<Country[]> {

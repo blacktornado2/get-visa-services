@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { BlogPost } from "@/data/blog-posts";
+import type { BlogPost } from "@/data/types";
 
 export function BlogCard({ post, featured = false }: { post: BlogPost; featured?: boolean }) {
   return (

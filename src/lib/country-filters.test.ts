@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { matchesFilters, processingSpeedBucket, type CountryFilters } from "./country-filters";
-import type { Country } from "@/data/countries";
+import type { Country } from "@/data/types";
 
 function makeCountry(overrides: Partial<Country>): Country {
   return {

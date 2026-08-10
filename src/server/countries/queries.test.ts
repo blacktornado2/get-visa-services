@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { countries as fixtures } from "@/data/countries";
+import { countries as fixtures } from "@/server/__fixtures__/countries";
 import { countryToRow } from "./mappers";
 
 const rows = fixtures.map((c) => ({ ...countryToRow(c), updatedAt: new Date() }));

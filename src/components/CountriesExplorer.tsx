@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { FilterBar } from "@/components/FilterBar";
 import { CountryCard } from "@/components/CountryCard";
-import type { Country } from "@/data/countries";
+import type { Country } from "@/data/types";
 import { matchesFilters, type CountryFilters } from "@/lib/country-filters";
 
 export function CountriesExplorer({ countries }: { countries: Country[] }) {

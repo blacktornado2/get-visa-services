@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { countries } from "@/data/countries";
+import { countries } from "@/server/__fixtures__/countries";
 import { rowToCountry, countryToRow } from "./mappers";
 import type { CountryRow } from "@/server/db/schema";
 

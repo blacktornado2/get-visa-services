@@ -1,11 +1,11 @@
 import "dotenv/config";
-import { countries as fixtures } from "../src/data/countries";
+import { countries as fixtures } from "../src/server/__fixtures__/countries";
 import { countryToRow } from "../src/server/countries/mappers";
 import { getAllCountries } from "../src/server/countries/queries";
 import { db } from "../src/server/db/client";
 import { blogPosts, countries } from "../src/server/db/schema";
 import { uploadCountryImages } from "./upload-images";
-import { featuredPost, posts } from "../src/data/blog-posts";
+import { featuredPost, posts } from "../src/server/__fixtures__/blog-posts";
 import { postToRow } from "../src/server/blog/mappers";
 
 // Postgres jsonb does not preserve object key order (it's undefined by the jsonb

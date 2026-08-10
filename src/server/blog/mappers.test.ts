@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { featuredPost, posts, type BlogPost } from "@/data/blog-posts";
+import { featuredPost, posts } from "@/server/__fixtures__/blog-posts";
+import type { BlogPost } from "@/data/types";
 import type { BlogPostRow } from "@/server/db/schema";
 import { rowToPost, postToRow } from "./mappers";
 

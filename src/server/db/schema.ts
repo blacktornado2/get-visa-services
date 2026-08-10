@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, date, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import type { Faq } from "@/data/faqs";
-import type { VisaPackage } from "@/data/countries";
-import type { BlogBlock } from "@/data/blog-posts";
+import type { VisaPackage } from "@/data/types";
+import type { BlogBlock } from "@/data/types";
 
 export const countries = pgTable(
   "countries",

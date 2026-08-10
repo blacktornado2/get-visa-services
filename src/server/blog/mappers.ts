@@ -1,4 +1,4 @@
-import type { BlogPost } from "@/data/blog-posts";
+import type { BlogPost } from "@/data/types";
 import type { BlogPostRow, NewBlogPostRow } from "@/server/db/schema";
 import { formatDisplayDate, parseDisplayDate } from "@/lib/blog-dates";
 

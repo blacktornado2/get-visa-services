@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { BlogPost, BlogBlock } from "@/data/blog-posts";
+import type { BlogPost, BlogBlock } from "@/data/types";
 import { upsertPost } from "@/server/blog/actions";
 import { Field, CheckField } from "./Field";
 import { BlockEditor } from "./BlockEditor";
