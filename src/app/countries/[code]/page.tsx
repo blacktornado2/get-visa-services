@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Check, TriangleAlert, FileText, LogIn, Clock, IndianRupee, CalendarCheck, Gauge, CalendarRange, type LucideIcon } from "lucide-react";
 import { notFound } from "next/navigation";
-import { countries, type Country } from "@/data/countries";
+import type { Country } from "@/data/countries";
+import { getAllCountries, getCountryByCode } from "@/server/countries/queries";
 import { VisaByDate } from "@/components/VisaByDate";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { PackageSwitcher } from "@/components/PackageSwitcher";
@@ -44,7 +45,8 @@ function InfoField({
   );
 }
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const countries = await getAllCountries();
   return countries.map((c) => ({ code: c.code }));
 }
 
@@ -54,7 +56,7 @@ export async function generateMetadata({
   params: Promise<{ code: string }>;
 }): Promise<Metadata> {
   const { code } = await params;
-  const country = countries.find((c) => c.code === code);
+  const country = await getCountryByCode(code);
   if (!country) return {};
 
   const title = `${country.name} Visa for Indians — Fees, Processing Time & Documents`;
@@ -68,14 +70,14 @@ export async function generateMetadata({
       title,
       description,
       url: `/countries/${country.code}`,
-      images: [{ url: `/landmarks/${country.code}.jpg`, width: 800, height: 800 }],
+      images: [{ url: country.sceneryImageUrl ?? `/landmarks/${country.code}.jpg`, width: 1600, height: 600 }],
     },
   };
 }
 
 export default async function CountryPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  const country = countries.find((c) => c.code === code);
+  const country = await getCountryByCode(code);
   if (!country) notFound();
 
   const faqJsonLd = country.faqs && {
@@ -99,7 +101,7 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
             Neutral black overlays only: a flat wash to knock the photo back, plus a
             scrim weighted to the text side. */}
         <img
-          src={`/scenery/${country.code}.jpg`}
+          src={country.sceneryImageUrl ?? `/scenery/${country.code}.jpg`}
           alt=""
           aria-hidden="true"
           fetchPriority="high"
@@ -125,7 +127,7 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-5">
           <div className="relative aspect-[3/4] overflow-hidden rounded-card border border-card-border md:col-span-2">
             <img
-              src={`/landmarks/${country.code}.jpg`}
+              src={country.landmarkImageUrl ?? `/landmarks/${country.code}.jpg`}
               alt={`Famous landmark in ${country.name}`}
               className="absolute inset-0 h-full w-full object-cover"
             />

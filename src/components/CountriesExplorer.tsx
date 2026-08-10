@@ -3,10 +3,10 @@
 import { useMemo, useState } from "react";
 import { FilterBar } from "@/components/FilterBar";
 import { CountryCard } from "@/components/CountryCard";
-import { countries } from "@/data/countries";
+import type { Country } from "@/data/countries";
 import { matchesFilters, type CountryFilters } from "@/lib/country-filters";
 
-export function CountriesExplorer() {
+export function CountriesExplorer({ countries }: { countries: Country[] }) {
   const [filters, setFilters] = useState<CountryFilters>({
     search: "",
     region: "all",
@@ -14,7 +14,10 @@ export function CountriesExplorer() {
     processingSpeed: "all",
   });
 
-  const filteredCountries = useMemo(() => countries.filter((c) => matchesFilters(c, filters)), [filters]);
+  const filteredCountries = useMemo(
+    () => countries.filter((c) => matchesFilters(c, filters)),
+    [filters, countries]
+  );
 
   return (
     <>
