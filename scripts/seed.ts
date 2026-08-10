@@ -26,6 +26,18 @@ function stableStringify(value: unknown): string {
 }
 
 async function main() {
+  // This unconditionally wipes and reinserts every country and post from the
+  // frozen fixtures below — it was written for the one-time migration and
+  // will silently destroy any edit made through /admin since. Confirmed
+  // destructive by design, not a bug: it's meant for seeding a brand-new,
+  // empty database, not for touching one that's actually in use.
+  if (!process.env.ALLOW_DESTRUCTIVE_SEED) {
+    throw new Error(
+      "Refusing to run: this wipes and reinserts every country and post, destroying any admin edits made since the " +
+        "original migration. Only run this against a fresh, empty database. Set ALLOW_DESTRUCTIVE_SEED=1 to proceed."
+    );
+  }
+
   const { landmarks, scenery } = await uploadCountryImages();
 
   for (const country of fixtures) {

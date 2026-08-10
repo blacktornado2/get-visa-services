@@ -57,6 +57,11 @@ export async function upsertCountry(input: unknown): Promise<ActionResult> {
     faqs: data.faqs ?? null,
     updatedAt: new Date(),
   };
+  // `row` has no displayOrder, so a genuinely new code (nothing in this admin
+  // creates one today) would get the column's default of 0 and tie with
+  // France's existing displayOrder=0, with an undefined Postgres tiebreak.
+  // Fine while unreachable; if a "create country" flow is ever added, give it
+  // an explicit MAX(display_order)+1 rather than relying on this default.
   await db.insert(countries).values(row).onConflictDoUpdate({ target: countries.code, set: row });
 
   // Now that the row is safely updated, delete any blob that was replaced.
