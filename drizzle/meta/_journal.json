@@ -8,6 +8,13 @@
       "when": 1785847272631,
       "tag": "0000_fearless_manta",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1786346652837,
+      "tag": "0001_same_kylun",
+      "breakpoints": true
     }
   ]
 }

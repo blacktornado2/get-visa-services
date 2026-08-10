@@ -1,0 +1,1 @@
+ALTER TABLE "countries" ADD COLUMN "display_order" integer DEFAULT 0 NOT NULL;

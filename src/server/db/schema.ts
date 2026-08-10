@@ -8,6 +8,7 @@ export const countries = pgTable(
   "countries",
   {
     code: text("code").primaryKey(),
+    displayOrder: integer("display_order").notNull().default(0),
     name: text("name").notNull(),
     flag: text("flag").notNull(),
     region: text("region").notNull(),

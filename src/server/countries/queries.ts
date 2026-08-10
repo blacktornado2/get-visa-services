@@ -5,7 +5,7 @@ import type { Country } from "@/data/countries";
 import { rowToCountry } from "./mappers";
 
 export async function getAllCountries(): Promise<Country[]> {
-  const rows = await db.select().from(countries).orderBy(asc(countries.name));
+  const rows = await db.select().from(countries).orderBy(asc(countries.displayOrder));
   return rows.map(rowToCountry);
 }
 

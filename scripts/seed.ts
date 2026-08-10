@@ -31,13 +31,17 @@ async function main() {
     if (!scenery.has(country.code)) console.warn(`no scenery image uploaded for ${country.code}`);
   }
 
-  const rows = fixtures.map((country) =>
-    countryToRow({
+  // displayOrder preserves the fixture array's original hand-curated sequence
+  // (regional grouping, not alphabetical) — getAllCountries() sorts by this
+  // column so the public site's country order doesn't change on migration.
+  const rows = fixtures.map((country, index) => ({
+    ...countryToRow({
       ...country,
       landmarkImageUrl: landmarks.get(country.code) ?? null,
       sceneryImageUrl: scenery.get(country.code) ?? null,
-    })
-  );
+    }),
+    displayOrder: index,
+  }));
 
   // neon-http has no db.transaction() support; db.batch() is its atomic
   // alternative (one HTTP round trip via Neon's transaction API), so a failure
