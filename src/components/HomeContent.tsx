@@ -12,11 +12,18 @@ import { CtaBanner } from "@/components/CtaBanner";
 import { BlogMarquee } from "@/components/BlogMarquee";
 import { Reveal } from "@/components/Reveal";
 import type { Country } from "@/data/countries";
+import type { BlogPost } from "@/data/blog-posts";
 import { testimonials } from "@/data/testimonials";
 import { faqs } from "@/data/faqs";
 import { matchesFilters, type CountryFilters } from "@/lib/country-filters";
 
-export function HomeContent({ popularCountries }: { popularCountries: Country[] }) {
+export function HomeContent({
+  popularCountries,
+  posts,
+}: {
+  popularCountries: Country[];
+  posts: BlogPost[];
+}) {
   const [filters, setFilters] = useState<CountryFilters>({
     search: "",
     region: "all",
@@ -94,7 +101,7 @@ export function HomeContent({ popularCountries }: { popularCountries: Country[] 
 
       <AsSeenOn />
 
-      <BlogMarquee />
+      <BlogMarquee posts={posts} />
 
       <section id="faq" className="px-8 py-[100px]">
         <Reveal className="mx-auto max-w-[1200px]">

@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { BlogCard } from "@/components/BlogCard";
 import { Reveal } from "@/components/Reveal";
-import { featuredPost, posts } from "@/data/blog-posts";
+import type { BlogPost } from "@/data/blog-posts";
 
-const allPosts = [featuredPost, ...posts];
-
-export function BlogMarquee() {
+export function BlogMarquee({ posts: allPosts }: { posts: BlogPost[] }) {
   return (
     <section className="overflow-hidden bg-surface py-[100px]">
       <Reveal className="mx-auto max-w-[1200px] px-8">
