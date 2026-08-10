@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getPublishedPosts } from "@/server/blog/queries";
+import { blogImageUrl } from "@/lib/blog-images";
 
 // "28 Jun 2026" → "2026-06-28" for JSON-LD/OG dates
 function toIsoDate(date: string): string {
@@ -32,7 +33,7 @@ export async function generateMetadata({
       description: post.excerpt,
       url: `/blog/${post.slug}`,
       publishedTime: toIsoDate(post.date),
-      images: [{ url: `https://picsum.photos/seed/${post.imageSeed}/1200/630`, width: 1200, height: 630 }],
+      images: [{ url: blogImageUrl(post.imageSeed, 1200, 630), width: 1200, height: 630 }],
     },
   };
 }
@@ -48,7 +49,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     headline: post.title,
     description: post.excerpt,
     datePublished: toIsoDate(post.date),
-    image: `https://picsum.photos/seed/${post.imageSeed}/1200/630`,
+    image: blogImageUrl(post.imageSeed, 1200, 630),
     author: { "@type": "Organization", name: "GVS – Get Visa Services", url: "https://getvisaservices.in" },
     publisher: {
       "@type": "Organization",
@@ -75,7 +76,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       <section className="mx-auto max-w-[800px] px-8 py-[100px]">
         <img
-          src={`https://picsum.photos/seed/${post.imageSeed}/1200/675`}
+          src={blogImageUrl(post.imageSeed, 1200, 675)}
           alt={post.title}
           className="w-full rounded-card object-cover"
         />
@@ -93,7 +94,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 return (
                   <img
                     key={i}
-                    src={`https://picsum.photos/seed/${block.seed}/1200/675`}
+                    src={blogImageUrl(block.seed, 1200, 675)}
                     alt={block.alt}
                     className="w-full rounded-card object-cover"
                   />

@@ -6,8 +6,16 @@ import { db } from "@/server/db/client";
 import { blogPosts } from "@/server/db/schema";
 import { blogPostInputSchema } from "@/server/schema/blog";
 import type { ActionResult } from "@/server/countries/actions";
+import { assertAdmin } from "@/server/auth";
+
+function revalidatePost(slug: string) {
+  revalidatePath(`/blog/${slug}`);
+  revalidatePath("/blog");
+  revalidatePath("/");
+}
 
 export async function upsertPost(input: unknown): Promise<ActionResult> {
+  await assertAdmin();
   const parsed = blogPostInputSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
@@ -19,13 +27,13 @@ export async function upsertPost(input: unknown): Promise<ActionResult> {
   }
   await db.insert(blogPosts).values(row).onConflictDoUpdate({ target: blogPosts.slug, set: row });
 
-  revalidatePath(`/blog/${row.slug}`);
-  revalidatePath("/blog");
+  revalidatePost(row.slug);
   return { ok: true };
 }
 
 export async function deletePost(slug: string): Promise<ActionResult> {
+  await assertAdmin();
   await db.delete(blogPosts).where(eq(blogPosts.slug, slug));
-  revalidatePath("/blog");
+  revalidatePost(slug);
   return { ok: true };
 }

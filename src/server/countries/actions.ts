@@ -6,6 +6,7 @@ import { del } from "@vercel/blob";
 import { db } from "@/server/db/client";
 import { countries } from "@/server/db/schema";
 import { countryInputSchema } from "@/server/schema/country";
+import { assertAdmin } from "@/server/auth";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -16,6 +17,7 @@ function revalidateCountry(code: string) {
 }
 
 export async function upsertCountry(input: unknown): Promise<ActionResult> {
+  await assertAdmin();
   const parsed = countryInputSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
@@ -82,6 +84,7 @@ export async function upsertCountry(input: unknown): Promise<ActionResult> {
 }
 
 export async function deleteCountry(code: string): Promise<ActionResult> {
+  await assertAdmin();
   await db.delete(countries).where(eq(countries.code, code));
   revalidateCountry(code);
   return { ok: true };

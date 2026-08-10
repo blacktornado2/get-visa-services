@@ -4,7 +4,8 @@ import { cookies } from "next/headers";
 
 export async function POST(request: Request): Promise<NextResponse> {
   const store = await cookies();
-  if (store.get("gvs_admin")?.value !== process.env.ADMIN_PASSWORD) {
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password || store.get("gvs_admin")?.value !== password) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
 
@@ -15,6 +16,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     onBeforeGenerateToken: async () => ({
       allowedContentTypes: ["image/jpeg", "image/png", "image/webp"],
       maximumSizeInBytes: 5 * 1024 * 1024,
+      // Uploaded pathnames are "<prefix>/<original filename>" (see ImageSlot),
+      // not scoped by country/post code — without a random suffix, replacing
+      // an image with a file that shares its previous filename (the most
+      // likely case, e.g. re-uploading an edited landmarks/fr.jpg) collides
+      // with the existing blob and the upload fails outright.
+      addRandomSuffix: true,
     }),
     onUploadCompleted: async () => {},
   });

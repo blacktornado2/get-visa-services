@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { BlogPost } from "@/data/types";
+import { blogImageUrl } from "@/lib/blog-images";
 
 export function BlogCard({ post, featured = false }: { post: BlogPost; featured?: boolean }) {
   return (
@@ -11,7 +12,7 @@ export function BlogCard({ post, featured = false }: { post: BlogPost; featured?
     >
       <div className={`overflow-hidden ${featured ? "h-full" : ""}`}>
         <img
-          src={`https://picsum.photos/seed/${post.imageSeed}/800/500`}
+          src={blogImageUrl(post.imageSeed, 800, 500)}
           alt={post.title}
           className={`w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05] ${featured ? "h-full" : "aspect-[16/10]"}`}
         />

@@ -10,10 +10,21 @@ const updateSet = vi.fn(() => ({ where: updateWhere }));
 const update = vi.fn(() => ({ set: updateSet }));
 const revalidatePath = vi.fn();
 
+// assertAdmin() reads the admin cookie via next/headers, which throws outside
+// a real request context — mock it so tests exercise the authorized path by
+// default. The one unauthorized test below overrides cookieValue.
+let cookieValue: string | undefined = "test-admin-password";
+const cookies = vi.fn(async () => ({ get: () => (cookieValue === undefined ? undefined : { value: cookieValue }) }));
+
 vi.mock("@/server/db/client", () => ({ db: { insert, delete: del, update } }));
 vi.mock("next/cache", () => ({ revalidatePath }));
+vi.mock("next/headers", () => ({ cookies }));
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubEnv("ADMIN_PASSWORD", "test-admin-password");
+  cookieValue = "test-admin-password";
+});
 
 function validPost(overrides: Record<string, unknown> = {}) {
   return {
@@ -31,6 +42,13 @@ function validPost(overrides: Record<string, unknown> = {}) {
 }
 
 describe("upsertPost", () => {
+  it("rejects the write when the admin cookie is missing or wrong", async () => {
+    cookieValue = "wrong-password";
+    const { upsertPost } = await import("./actions");
+    await expect(upsertPost(validPost())).rejects.toThrow("Unauthorised");
+    expect(insert).not.toHaveBeenCalled();
+  });
+
   it("rejects invalid input without touching the database", async () => {
     const { upsertPost } = await import("./actions");
     const result = await upsertPost({ slug: "NOPE SLUG" });
@@ -45,12 +63,13 @@ describe("upsertPost", () => {
     expect(onConflictDoUpdate).toHaveBeenCalled();
   });
 
-  it("revalidates the post page and the blog listing", async () => {
+  it("revalidates the post page, the blog listing, and the home page", async () => {
     const { upsertPost } = await import("./actions");
     await upsertPost(validPost());
     const paths = revalidatePath.mock.calls.map((c) => c[0]);
     expect(paths).toContain(`/blog/${featuredPost.slug}`);
     expect(paths).toContain("/blog");
+    expect(paths).toContain("/");
   });
 
   it("resets any existing featured post before writing a newly-featured one", async () => {
@@ -71,11 +90,21 @@ describe("upsertPost", () => {
 });
 
 describe("deletePost", () => {
-  it("deletes and revalidates", async () => {
+  it("rejects the delete when the admin cookie is missing or wrong", async () => {
+    cookieValue = "wrong-password";
+    const { deletePost } = await import("./actions");
+    await expect(deletePost(featuredPost.slug)).rejects.toThrow("Unauthorised");
+    expect(del).not.toHaveBeenCalled();
+  });
+
+  it("deletes and revalidates the post page, the blog listing, and the home page", async () => {
     const { deletePost } = await import("./actions");
     const result = await deletePost(featuredPost.slug);
     expect(result.ok).toBe(true);
     expect(del).toHaveBeenCalled();
-    expect(revalidatePath.mock.calls.map((c) => c[0])).toContain("/blog");
+    const paths = revalidatePath.mock.calls.map((c) => c[0]);
+    expect(paths).toContain(`/blog/${featuredPost.slug}`);
+    expect(paths).toContain("/blog");
+    expect(paths).toContain("/");
   });
 });

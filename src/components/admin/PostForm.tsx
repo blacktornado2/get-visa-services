@@ -23,7 +23,11 @@ export function PostForm({ post, isFeatured }: { post: BlogPost; isFeatured: boo
       publishedAt: String(formData.get("publishedAt")),
       heroImageUrl: String(formData.get("heroImageUrl")) || null,
       content: blocks,
-      isPublished: formData.get("isPublished") === "on",
+      // No draft workflow exists anywhere in this admin — every post is
+      // published on save. A "Published" checkbox here would be a control
+      // that looks functional but silently discards its own state, since
+      // nothing reads isPublished back into the form.
+      isPublished: true,
       isFeatured: formData.get("isFeatured") === "on",
     });
     setSaving(false);
@@ -40,7 +44,6 @@ export function PostForm({ post, isFeatured }: { post: BlogPost; isFeatured: boo
         <Field label="Excerpt" name="excerpt" defaultValue={post.excerpt} />
       </div>
       <div className="mt-4 flex gap-6">
-        <CheckField label="Published" name="isPublished" defaultChecked />
         <CheckField label="Featured" name="isFeatured" defaultChecked={isFeatured} />
       </div>
 

@@ -17,16 +17,32 @@ const select = vi.fn(() => ({ from: selectFrom }));
 
 const blobDel = vi.fn(async () => undefined);
 
+// assertAdmin() reads the admin cookie via next/headers, which throws outside
+// a real request context — mock it so tests exercise the authorized path by
+// default. The one unauthorized test below overrides cookieValue.
+let cookieValue: string | undefined = "test-admin-password";
+const cookies = vi.fn(async () => ({ get: () => (cookieValue === undefined ? undefined : { value: cookieValue }) }));
+
 vi.mock("@/server/db/client", () => ({ db: { insert, delete: del, select } }));
 vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("@vercel/blob", () => ({ del: blobDel }));
+vi.mock("next/headers", () => ({ cookies }));
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("ADMIN_PASSWORD", "test-admin-password");
+  cookieValue = "test-admin-password";
   selectResult = [];
 });
 
 describe("upsertCountry", () => {
+  it("rejects the write when the admin cookie is missing or wrong", async () => {
+    cookieValue = "wrong-password";
+    const { upsertCountry } = await import("./actions");
+    await expect(upsertCountry(fixtures.find((c) => c.code === "fr"))).rejects.toThrow("Unauthorised");
+    expect(insert).not.toHaveBeenCalled();
+  });
+
   it("rejects invalid input without touching the database", async () => {
     const { upsertCountry } = await import("./actions");
     const result = await upsertCountry({ code: "NOPE" });
@@ -121,6 +137,13 @@ describe("upsertCountry", () => {
 });
 
 describe("deleteCountry", () => {
+  it("rejects the delete when the admin cookie is missing or wrong", async () => {
+    cookieValue = "wrong-password";
+    const { deleteCountry } = await import("./actions");
+    await expect(deleteCountry("fr")).rejects.toThrow("Unauthorised");
+    expect(del).not.toHaveBeenCalled();
+  });
+
   it("deletes and revalidates", async () => {
     const { deleteCountry } = await import("./actions");
     const result = await deleteCountry("fr");
