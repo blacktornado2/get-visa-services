@@ -5,6 +5,7 @@ import type { Country } from "@/data/countries";
 import { upsertCountry } from "@/server/countries/actions";
 import { Field, SelectField, CheckField } from "./Field";
 import { RepeatableList } from "./RepeatableList";
+import { ImageSlot } from "./ImageSlot";
 
 const REGIONS = ["europe", "americas", "asia", "middleeast", "africa"] as const;
 const CATEGORIES = ["evisa", "arrival", "embassy"] as const;
@@ -16,6 +17,8 @@ export function CountryForm({ country }: { country: Country }) {
   const [packages, setPackages] = useState(country.packages ?? []);
   const [documents, setDocuments] = useState(country.documents ?? []);
   const [faqs, setFaqs] = useState(country.faqs ?? []);
+  const [landmarkUrl, setLandmarkUrl] = useState(country.landmarkImageUrl ?? null);
+  const [sceneryUrl, setSceneryUrl] = useState(country.sceneryImageUrl ?? null);
 
   async function onSubmit(formData: FormData) {
     setSaving(true);
@@ -41,8 +44,8 @@ export function CountryForm({ country }: { country: Country }) {
       popular: formData.get("popular") === "on",
       notes: String(formData.get("notes")),
       lengthOfStay: String(formData.get("lengthOfStay")) || null,
-      landmarkImageUrl: country.landmarkImageUrl ?? null,
-      sceneryImageUrl: country.sceneryImageUrl ?? null,
+      landmarkImageUrl: landmarkUrl,
+      sceneryImageUrl: sceneryUrl,
       packages: packages.length ? packages : null,
       documents: documents.length ? documents : null,
       faqs: faqs.length ? faqs : null,
@@ -146,6 +149,11 @@ export function CountryForm({ country }: { country: Country }) {
           </div>
         )}
       />
+
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ImageSlot label="Card image" value={landmarkUrl} prefix="landmarks" onChange={setLandmarkUrl} />
+        <ImageSlot label="Hero image" value={sceneryUrl} prefix="scenery" onChange={setSceneryUrl} />
+      </div>
 
       <div className="mt-6 flex items-center gap-4">
         <button

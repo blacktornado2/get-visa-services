@@ -7,10 +7,24 @@ const insert = vi.fn(() => ({ values }));
 const del = vi.fn(() => ({ where: vi.fn(async () => undefined) }));
 const revalidatePath = vi.fn();
 
-vi.mock("@/server/db/client", () => ({ db: { insert, delete: del } }));
-vi.mock("next/cache", () => ({ revalidatePath }));
+// Row(s) returned by the pre-write SELECT of the country's current image
+// URLs. Defaults to "no existing row" (brand-new country / nothing to clean
+// up); individual tests override this to simulate an existing row.
+let selectResult: { landmarkImageUrl: string | null; sceneryImageUrl: string | null }[] = [];
+const selectWhere = vi.fn(async () => selectResult);
+const selectFrom = vi.fn(() => ({ where: selectWhere }));
+const select = vi.fn(() => ({ from: selectFrom }));
 
-beforeEach(() => vi.clearAllMocks());
+const blobDel = vi.fn(async () => undefined);
+
+vi.mock("@/server/db/client", () => ({ db: { insert, delete: del, select } }));
+vi.mock("next/cache", () => ({ revalidatePath }));
+vi.mock("@vercel/blob", () => ({ del: blobDel }));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  selectResult = [];
+});
 
 describe("upsertCountry", () => {
   it("rejects invalid input without touching the database", async () => {
@@ -40,6 +54,69 @@ describe("upsertCountry", () => {
     expect(paths).toContain("/countries/fr");
     expect(paths).toContain("/countries");
     expect(paths).toContain("/");
+  });
+
+  it("deletes the previous blob(s) once the row is updated when an image URL changes", async () => {
+    selectResult = [
+      { landmarkImageUrl: "https://blob.example/landmarks/old-fr.jpg", sceneryImageUrl: "https://blob.example/scenery/old-fr.jpg" },
+    ];
+    const { upsertCountry } = await import("./actions");
+    const input = {
+      ...fixtures.find((c) => c.code === "fr"),
+      landmarkImageUrl: "https://blob.example/landmarks/new-fr.jpg",
+      sceneryImageUrl: "https://blob.example/scenery/new-fr.jpg",
+    };
+    const result = await upsertCountry(input);
+    expect(result.ok).toBe(true);
+    expect(blobDel).toHaveBeenCalledWith([
+      "https://blob.example/landmarks/old-fr.jpg",
+      "https://blob.example/scenery/old-fr.jpg",
+    ]);
+    // The delete must happen after the write succeeds, never before.
+    expect(onConflictDoUpdate.mock.invocationCallOrder[0]).toBeLessThan(blobDel.mock.invocationCallOrder[0]);
+  });
+
+  it("does not delete anything when the image URLs are unchanged", async () => {
+    selectResult = [
+      { landmarkImageUrl: "https://blob.example/landmarks/fr.jpg", sceneryImageUrl: "https://blob.example/scenery/fr.jpg" },
+    ];
+    const { upsertCountry } = await import("./actions");
+    const input = {
+      ...fixtures.find((c) => c.code === "fr"),
+      landmarkImageUrl: "https://blob.example/landmarks/fr.jpg",
+      sceneryImageUrl: "https://blob.example/scenery/fr.jpg",
+    };
+    const result = await upsertCountry(input);
+    expect(result.ok).toBe(true);
+    expect(blobDel).not.toHaveBeenCalled();
+  });
+
+  it("does not delete anything for a brand-new country (no prior row)", async () => {
+    selectResult = [];
+    const { upsertCountry } = await import("./actions");
+    const input = {
+      ...fixtures.find((c) => c.code === "fr"),
+      landmarkImageUrl: "https://blob.example/landmarks/fr.jpg",
+      sceneryImageUrl: "https://blob.example/scenery/fr.jpg",
+    };
+    const result = await upsertCountry(input);
+    expect(result.ok).toBe(true);
+    expect(blobDel).not.toHaveBeenCalled();
+  });
+
+  it("does not fail the save when blob deletion throws", async () => {
+    selectResult = [
+      { landmarkImageUrl: "https://blob.example/landmarks/old-fr.jpg", sceneryImageUrl: null },
+    ];
+    blobDel.mockRejectedValueOnce(new Error("blob store unreachable"));
+    const { upsertCountry } = await import("./actions");
+    const input = {
+      ...fixtures.find((c) => c.code === "fr"),
+      landmarkImageUrl: "https://blob.example/landmarks/new-fr.jpg",
+      sceneryImageUrl: null,
+    };
+    const result = await upsertCountry(input);
+    expect(result.ok).toBe(true);
   });
 });
 

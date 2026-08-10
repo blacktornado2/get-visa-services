@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { del } from "@vercel/blob";
 import { db } from "@/server/db/client";
 import { countries } from "@/server/db/schema";
 import { countryInputSchema } from "@/server/schema/country";
@@ -21,6 +22,16 @@ export async function upsertCountry(input: unknown): Promise<ActionResult> {
   }
 
   const data = parsed.data;
+
+  // Fetch the current image URLs before overwriting the row so we can tell
+  // whether this save actually replaces an image (vs. an unrelated field
+  // edit that just passes the existing URLs through unchanged). Returns
+  // nothing for a brand-new country code, which is fine — nothing to clean up.
+  const existing = await db
+    .select({ landmarkImageUrl: countries.landmarkImageUrl, sceneryImageUrl: countries.sceneryImageUrl })
+    .from(countries)
+    .where(eq(countries.code, data.code));
+
   const row = {
     code: data.code,
     name: data.name,
@@ -45,6 +56,26 @@ export async function upsertCountry(input: unknown): Promise<ActionResult> {
     updatedAt: new Date(),
   };
   await db.insert(countries).values(row).onConflictDoUpdate({ target: countries.code, set: row });
+
+  // Now that the row is safely updated, delete any blob that was replaced.
+  // Only URLs that existed before, are non-null, and differ from what was
+  // just saved qualify — an unchanged image never triggers a delete.
+  const previous = existing[0];
+  const staleUrls = [
+    previous?.landmarkImageUrl && previous.landmarkImageUrl !== row.landmarkImageUrl
+      ? previous.landmarkImageUrl
+      : null,
+    previous?.sceneryImageUrl && previous.sceneryImageUrl !== row.sceneryImageUrl ? previous.sceneryImageUrl : null,
+  ].filter((url): url is string => url !== null);
+  if (staleUrls.length > 0) {
+    try {
+      await del(staleUrls);
+    } catch (error) {
+      // A leftover blob is harmless clutter, not a correctness problem —
+      // don't fail the save over it. Log for visibility only.
+      console.error("Failed to delete stale blob(s) after country update:", error);
+    }
+  }
 
   revalidateCountry(data.code);
   return { ok: true };
