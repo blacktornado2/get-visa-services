@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { del } from "@vercel/blob";
 import { db } from "@/server/db/client";
@@ -16,7 +16,14 @@ function revalidateCountry(code: string) {
   revalidatePath("/");
 }
 
-export async function upsertCountry(input: unknown): Promise<ActionResult> {
+async function nextDisplayOrder(): Promise<number> {
+  const [{ max }] = await db
+    .select({ max: sql<number>`coalesce(max(${countries.displayOrder}), -1)` })
+    .from(countries);
+  return Number(max) + 1;
+}
+
+export async function upsertCountry(input: unknown, opts?: { requireNew?: boolean }): Promise<ActionResult> {
   await assertAdmin();
   const parsed = countryInputSchema.safeParse(input);
   if (!parsed.success) {
@@ -27,12 +34,21 @@ export async function upsertCountry(input: unknown): Promise<ActionResult> {
 
   // Fetch the current image URLs before overwriting the row so we can tell
   // whether this save actually replaces an image (vs. an unrelated field
-  // edit that just passes the existing URLs through unchanged). Returns
-  // nothing for a brand-new country code, which is fine — nothing to clean up.
+  // edit that just passes the existing URLs through unchanged). Empty for a
+  // brand-new country code — doubles as the "does this code already exist"
+  // check below.
   const existing = await db
     .select({ landmarkImageUrl: countries.landmarkImageUrl, sceneryImageUrl: countries.sceneryImageUrl })
     .from(countries)
     .where(eq(countries.code, data.code));
+
+  // The admin's "new country" form sets requireNew so it can never silently
+  // overwrite an existing country just because someone typed a code that's
+  // already taken — upsertCountry would otherwise clobber it via
+  // onConflictDoUpdate below without any warning.
+  if (opts?.requireNew && existing.length > 0) {
+    return { ok: false, error: `A country with code "${data.code}" already exists.` };
+  }
 
   const row = {
     code: data.code,
@@ -57,12 +73,14 @@ export async function upsertCountry(input: unknown): Promise<ActionResult> {
     faqs: data.faqs ?? null,
     updatedAt: new Date(),
   };
-  // `row` has no displayOrder, so a genuinely new code (nothing in this admin
-  // creates one today) would get the column's default of 0 and tie with
-  // France's existing displayOrder=0, with an undefined Postgres tiebreak.
-  // Fine while unreachable; if a "create country" flow is ever added, give it
-  // an explicit MAX(display_order)+1 rather than relying on this default.
-  await db.insert(countries).values(row).onConflictDoUpdate({ target: countries.code, set: row });
+
+  // A brand-new code has no existing row to inherit a displayOrder from, so
+  // give it MAX(display_order)+1 explicitly — otherwise it would fall back
+  // to the column's default of 0 and tie with whichever country already
+  // holds that value, with an undefined Postgres tiebreak.
+  const finalRow = existing.length === 0 ? { ...row, displayOrder: await nextDisplayOrder() } : row;
+
+  await db.insert(countries).values(finalRow).onConflictDoUpdate({ target: countries.code, set: finalRow });
 
   // Now that the row is safely updated, delete any blob that was replaced.
   // Only URLs that existed before, are non-null, and differ from what was

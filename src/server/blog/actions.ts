@@ -14,11 +14,22 @@ function revalidatePost(slug: string) {
   revalidatePath("/");
 }
 
-export async function upsertPost(input: unknown): Promise<ActionResult> {
+export async function upsertPost(input: unknown, opts?: { requireNew?: boolean }): Promise<ActionResult> {
   await assertAdmin();
   const parsed = blogPostInputSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
+  }
+
+  // The admin's "new post" form sets requireNew so it can never silently
+  // overwrite an existing post just because someone typed a slug that's
+  // already taken — upsertPost would otherwise clobber it via
+  // onConflictDoUpdate below without any warning.
+  if (opts?.requireNew) {
+    const existing = await db.select({ slug: blogPosts.slug }).from(blogPosts).where(eq(blogPosts.slug, parsed.data.slug));
+    if (existing.length > 0) {
+      return { ok: false, error: `A post with slug "${parsed.data.slug}" already exists.` };
+    }
   }
 
   const row = { ...parsed.data, heroImageUrl: parsed.data.heroImageUrl ?? null, updatedAt: new Date() };

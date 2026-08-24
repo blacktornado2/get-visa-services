@@ -12,7 +12,7 @@ const REGIONS = ["europe", "americas", "asia", "middleeast", "africa"] as const;
 const CATEGORIES = ["evisa", "arrival", "embassy"] as const;
 const DIFFICULTIES = ["Easy", "Moderate", "Hard"] as const;
 
-export function CountryForm({ country }: { country: Country }) {
+export function CountryForm({ country, isNew = false }: { country: Country; isNew?: boolean }) {
   const router = useRouter();
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -26,34 +26,42 @@ export function CountryForm({ country }: { country: Country }) {
   async function onSubmit(formData: FormData) {
     setSaving(true);
     setStatus(null);
+    const code = String(formData.get("code"));
     try {
-      const result = await upsertCountry({
-        code: country.code,
-        name: String(formData.get("name")),
-        flag: String(formData.get("flag")),
-        region: String(formData.get("region")),
-        type: String(formData.get("type")),
-        entry: String(formData.get("entry")),
-        processing: String(formData.get("processing")),
-        // An emptied field yields "" from FormData; Number("") is 0, not NaN, so an
-        // empty input would otherwise silently save as "0 days" instead of failing
-        // validation. Forcing NaN here lets countryInputSchema's z.number() reject it
-        // with a visible error like every other invalid entry.
-        processingDaysEstimate:
-          formData.get("processingDaysEstimate") === "" ? NaN : Number(formData.get("processingDaysEstimate")),
-        fee: String(formData.get("fee")),
-        evisa: formData.get("evisa") === "on",
-        visaCategory: String(formData.get("visaCategory")),
-        difficulty: String(formData.get("difficulty")),
-        popular: formData.get("popular") === "on",
-        notes: String(formData.get("notes")),
-        lengthOfStay: String(formData.get("lengthOfStay")) || null,
-        landmarkImageUrl: landmarkUrl,
-        sceneryImageUrl: sceneryUrl,
-        packages: packages.length ? packages : null,
-        documents: documents.length ? documents : null,
-        faqs: faqs.length ? faqs : null,
-      });
+      const result = await upsertCountry(
+        {
+          code,
+          name: String(formData.get("name")),
+          flag: String(formData.get("flag")),
+          region: String(formData.get("region")),
+          type: String(formData.get("type")),
+          entry: String(formData.get("entry")),
+          processing: String(formData.get("processing")),
+          // An emptied field yields "" from FormData; Number("") is 0, not NaN, so an
+          // empty input would otherwise silently save as "0 days" instead of failing
+          // validation. Forcing NaN here lets countryInputSchema's z.number() reject it
+          // with a visible error like every other invalid entry.
+          processingDaysEstimate:
+            formData.get("processingDaysEstimate") === "" ? NaN : Number(formData.get("processingDaysEstimate")),
+          fee: String(formData.get("fee")),
+          evisa: formData.get("evisa") === "on",
+          visaCategory: String(formData.get("visaCategory")),
+          difficulty: String(formData.get("difficulty")),
+          popular: formData.get("popular") === "on",
+          notes: String(formData.get("notes")),
+          lengthOfStay: String(formData.get("lengthOfStay")) || null,
+          landmarkImageUrl: landmarkUrl,
+          sceneryImageUrl: sceneryUrl,
+          packages: packages.length ? packages : null,
+          documents: documents.length ? documents : null,
+          faqs: faqs.length ? faqs : null,
+        },
+        isNew ? { requireNew: true } : undefined
+      );
+      if (result.ok && isNew) {
+        router.push(`/admin/countries/${code}`);
+        return;
+      }
       setStatus(result.ok ? "Saved" : result.error);
     } catch {
       // upsertCountry's assertAdmin() throws rather than returning a result —
@@ -85,7 +93,9 @@ export function CountryForm({ country }: { country: Country }) {
 
   return (
     <form action={onSubmit} className="rounded-card border border-card-border bg-surface p-6">
+      {!isNew && <input type="hidden" name="code" value={country.code} />}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {isNew && <Field label="Country code (2-letter ISO, e.g. fr)" name="code" defaultValue={country.code} />}
         <Field label="Name" name="name" defaultValue={country.name} />
         <Field label="Flag emoji" name="flag" defaultValue={country.flag} />
         <SelectField label="Region" name="region" options={REGIONS} defaultValue={country.region} />
@@ -190,21 +200,23 @@ export function CountryForm({ country }: { country: Country }) {
           disabled={saving || deleting}
           className="rounded-btn bg-[linear-gradient(135deg,var(--gradient-cta-start),var(--gradient-cta-end))] px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
         >
-          {saving ? "Saving…" : "Save"}
+          {saving ? "Saving…" : isNew ? "Create country" : "Save"}
         </button>
         {status && <span className="text-sm text-foreground-secondary">{status}</span>}
       </div>
 
-      <div className="mt-10 border-t border-card-border pt-6">
-        <button
-          type="button"
-          onClick={onDelete}
-          disabled={saving || deleting}
-          className="rounded-btn border border-difficulty-hard px-6 py-2.5 text-sm font-semibold text-difficulty-hard disabled:opacity-60"
-        >
-          {deleting ? "Deleting…" : "Delete this country"}
-        </button>
-      </div>
+      {!isNew && (
+        <div className="mt-10 border-t border-card-border pt-6">
+          <button
+            type="button"
+            onClick={onDelete}
+            disabled={saving || deleting}
+            className="rounded-btn border border-difficulty-hard px-6 py-2.5 text-sm font-semibold text-difficulty-hard disabled:opacity-60"
+          >
+            {deleting ? "Deleting…" : "Delete this country"}
+          </button>
+        </div>
+      )}
     </form>
   );
 }

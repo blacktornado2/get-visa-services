@@ -10,13 +10,20 @@ const updateSet = vi.fn(() => ({ where: updateWhere }));
 const update = vi.fn(() => ({ set: updateSet }));
 const revalidatePath = vi.fn();
 
+// Row(s) returned by the requireNew "does this slug already exist" SELECT.
+// Only consulted when a test calls upsertPost with { requireNew: true }.
+let selectResult: { slug: string }[] = [];
+const selectWhere = vi.fn(async () => selectResult);
+const selectFrom = vi.fn(() => ({ where: selectWhere }));
+const select = vi.fn(() => ({ from: selectFrom }));
+
 // assertAdmin() reads the admin cookie via next/headers, which throws outside
 // a real request context — mock it so tests exercise the authorized path by
 // default. The one unauthorized test below overrides cookieValue.
 let cookieValue: string | undefined = "test-admin-password";
 const cookies = vi.fn(async () => ({ get: () => (cookieValue === undefined ? undefined : { value: cookieValue }) }));
 
-vi.mock("@/server/db/client", () => ({ db: { insert, delete: del, update } }));
+vi.mock("@/server/db/client", () => ({ db: { insert, delete: del, update, select } }));
 vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("next/headers", () => ({ cookies }));
 
@@ -24,6 +31,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("ADMIN_PASSWORD", "test-admin-password");
   cookieValue = "test-admin-password";
+  selectResult = [];
 });
 
 function validPost(overrides: Record<string, unknown> = {}) {
@@ -86,6 +94,27 @@ describe("upsertPost", () => {
     const { upsertPost } = await import("./actions");
     await upsertPost(validPost({ isFeatured: false }));
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("rejects requireNew when the slug already exists, without writing", async () => {
+    selectResult = [{ slug: featuredPost.slug }];
+    const { upsertPost } = await import("./actions");
+    const result = await upsertPost(validPost(), { requireNew: true });
+    expect(result.ok).toBe(false);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("allows requireNew when the slug does not exist yet", async () => {
+    selectResult = [];
+    const { upsertPost } = await import("./actions");
+    const result = await upsertPost(validPost(), { requireNew: true });
+    expect(result.ok).toBe(true);
+  });
+
+  it("does not check for an existing slug when requireNew is not set", async () => {
+    const { upsertPost } = await import("./actions");
+    await upsertPost(validPost());
+    expect(select).not.toHaveBeenCalled();
   });
 });
 

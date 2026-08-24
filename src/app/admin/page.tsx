@@ -10,7 +10,13 @@ export default async function AdminHome() {
   return (
     <div>
       <h1 className="font-display text-3xl font-bold text-foreground">Content</h1>
-      <h2 className="mt-8 font-display text-xl font-semibold text-foreground">Countries ({countries.length})</h2>
+
+      <div className="mt-8 flex items-center justify-between">
+        <h2 className="font-display text-xl font-semibold text-foreground">Countries ({countries.length})</h2>
+        <Link href="/admin/countries/new" className="text-sm font-semibold text-accent">
+          + New country
+        </Link>
+      </div>
       <ul className="mt-4 divide-y divide-card-border rounded-card border border-card-border bg-surface">
         {countries.map((country) => (
           <li key={country.code}>
@@ -29,7 +35,12 @@ export default async function AdminHome() {
         ))}
       </ul>
 
-      <h2 className="mt-10 font-display text-xl font-semibold text-foreground">Blog posts ({posts.length})</h2>
+      <div className="mt-10 flex items-center justify-between">
+        <h2 className="font-display text-xl font-semibold text-foreground">Blog posts ({posts.length})</h2>
+        <Link href="/admin/blog/new" className="text-sm font-semibold text-accent">
+          + New post
+        </Link>
+      </div>
       <ul className="mt-4 divide-y divide-card-border rounded-card border border-card-border bg-surface">
         {posts.map((post) => (
           <li key={post.slug}>

@@ -8,11 +8,21 @@ const del = vi.fn(() => ({ where: vi.fn(async () => undefined) }));
 const revalidatePath = vi.fn();
 
 // Row(s) returned by the pre-write SELECT of the country's current image
-// URLs. Defaults to "no existing row" (brand-new country / nothing to clean
-// up); individual tests override this to simulate an existing row.
+// URLs (a `.from().where(...)` query). Defaults to "no existing row"
+// (brand-new country / nothing to clean up); individual tests override this
+// to simulate an existing row.
 let selectResult: { landmarkImageUrl: string | null; sceneryImageUrl: string | null }[] = [];
 const selectWhere = vi.fn(async () => selectResult);
-const selectFrom = vi.fn(() => ({ where: selectWhere }));
+
+// Result of the MAX(display_order) lookup — a bare `.from(countries)` query
+// with no `.where(...)`, so it's modeled as a directly-awaitable thenable
+// rather than going through selectWhere.
+let nextOrderResult: { max: number }[] = [{ max: -1 }];
+const selectFrom = vi.fn(() => {
+  const thenable = Promise.resolve(nextOrderResult) as Promise<unknown> & { where: typeof selectWhere };
+  thenable.where = selectWhere;
+  return thenable;
+});
 const select = vi.fn(() => ({ from: selectFrom }));
 
 const blobDel = vi.fn(async () => undefined);
@@ -33,6 +43,7 @@ beforeEach(() => {
   vi.stubEnv("ADMIN_PASSWORD", "test-admin-password");
   cookieValue = "test-admin-password";
   selectResult = [];
+  nextOrderResult = [{ max: -1 }];
 });
 
 describe("upsertCountry", () => {
@@ -132,6 +143,37 @@ describe("upsertCountry", () => {
       sceneryImageUrl: null,
     };
     const result = await upsertCountry(input);
+    expect(result.ok).toBe(true);
+  });
+
+  it("assigns MAX(display_order)+1 to a brand-new country", async () => {
+    selectResult = []; // no existing row for this code
+    nextOrderResult = [{ max: 4 }];
+    const { upsertCountry } = await import("./actions");
+    const result = await upsertCountry(fixtures.find((c) => c.code === "fr"));
+    expect(result.ok).toBe(true);
+    expect(values).toHaveBeenCalledWith(expect.objectContaining({ displayOrder: 5 }));
+  });
+
+  it("does not touch displayOrder when updating an existing country", async () => {
+    selectResult = [{ landmarkImageUrl: null, sceneryImageUrl: null }];
+    const { upsertCountry } = await import("./actions");
+    await upsertCountry(fixtures.find((c) => c.code === "fr"));
+    expect(values).toHaveBeenCalledWith(expect.not.objectContaining({ displayOrder: expect.anything() }));
+  });
+
+  it("rejects requireNew when the code already exists, without writing", async () => {
+    selectResult = [{ landmarkImageUrl: null, sceneryImageUrl: null }];
+    const { upsertCountry } = await import("./actions");
+    const result = await upsertCountry(fixtures.find((c) => c.code === "fr"), { requireNew: true });
+    expect(result.ok).toBe(false);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("allows requireNew when the code does not exist yet", async () => {
+    selectResult = [];
+    const { upsertCountry } = await import("./actions");
+    const result = await upsertCountry(fixtures.find((c) => c.code === "fr"), { requireNew: true });
     expect(result.ok).toBe(true);
   });
 });
