@@ -3,6 +3,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getPublishedPosts } from "@/server/blog/queries";
 import { blogImageUrl } from "@/lib/blog-images";
+import { parseInlineLinks } from "@/lib/inline-links";
+
+// Renders `[text](href)` links found in a block's text as real inline <a> tags,
+// alongside the surrounding plain text — see src/lib/inline-links.ts.
+function renderInlineText(text: string) {
+  return parseInlineLinks(text).map((segment, i) =>
+    segment.type === "link" ? (
+      <a key={i} href={segment.href} className="text-accent">
+        {segment.text}
+      </a>
+    ) : (
+      <span key={i}>{segment.value}</span>
+    )
+  );
+}
 
 // "28 Jun 2026" → "2026-06-28" for JSON-LD/OG dates
 function toIsoDate(date: string): string {
@@ -87,7 +102,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               case "heading":
                 return (
                   <h2 key={i} className="pt-4 font-display text-2xl font-bold text-foreground">
-                    {block.text}
+                    {renderInlineText(block.text)}
                   </h2>
                 );
               case "image":
@@ -105,7 +120,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     {block.items.map((item) => (
                       <li key={item} className="flex items-start gap-3 text-foreground-secondary">
                         <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                        {item}
+                        <span>{renderInlineText(item)}</span>
                       </li>
                     ))}
                   </ul>
@@ -115,7 +130,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   <p key={i}>
                     <a
                       href={block.href}
-                      className="text-accent underline underline-offset-2"
+                      className="text-accent"
                       {...(block.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     >
                       {block.text}
@@ -125,7 +140,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               default:
                 return (
                   <p key={i} className="text-foreground-secondary">
-                    {block.text}
+                    {renderInlineText(block.text)}
                   </p>
                 );
             }

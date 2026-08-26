@@ -37,6 +37,7 @@ export function BlockEditor({ blocks, onChange }: { blocks: BlogBlock[]; onChang
               value={block.text}
               onChange={(e) => update({ ...block, text: e.target.value })}
               rows={block.type === "paragraph" ? 5 : 2}
+              placeholder="Tip: [link text](https://example.com) renders as an inline link"
               className={INPUT}
             />
           )}

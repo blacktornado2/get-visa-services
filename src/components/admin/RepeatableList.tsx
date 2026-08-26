@@ -56,6 +56,19 @@ export function RepeatableList<T>({
                   Move up
                 </button>
               )}
+              {index < items.length - 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = [...items];
+                    [next[index], next[index + 1]] = [next[index + 1], next[index]];
+                    onChange(next);
+                  }}
+                  className="text-foreground-secondary"
+                >
+                  Move down
+                </button>
+              )}
             </div>
           </div>
         ))}
