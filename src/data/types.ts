@@ -41,7 +41,8 @@ export type BlogBlock =
   | { type: "paragraph"; text: string }
   | { type: "heading"; text: string }
   | { type: "image"; seed: string; alt: string }
-  | { type: "list"; items: string[] };
+  | { type: "list"; items: string[] }
+  | { type: "link"; text: string; href: string; newTab: boolean };
 
 export type BlogPost = {
   slug: string;

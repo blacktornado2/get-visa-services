@@ -20,6 +20,7 @@ export function BlockEditor({ blocks, onChange }: { blocks: BlogBlock[]; onChang
               const type = e.target.value as BlogBlock["type"];
               if (type === "list") update({ type, items: [""] });
               else if (type === "image") update({ type, seed: "", alt: "" });
+              else if (type === "link") update({ type, text: "", href: "", newTab: false });
               else update({ type, text: "" });
             }}
             className={INPUT}
@@ -28,6 +29,7 @@ export function BlockEditor({ blocks, onChange }: { blocks: BlogBlock[]; onChang
             <option value="heading">Heading</option>
             <option value="list">List</option>
             <option value="image">Image</option>
+            <option value="link">Link</option>
           </select>
 
           {(block.type === "paragraph" || block.type === "heading") && (
@@ -63,6 +65,31 @@ export function BlockEditor({ blocks, onChange }: { blocks: BlogBlock[]; onChang
                 placeholder="Alt text"
                 className={INPUT}
               />
+            </div>
+          )}
+
+          {block.type === "link" && (
+            <div className="space-y-2">
+              <input
+                value={block.text}
+                onChange={(e) => update({ ...block, text: e.target.value })}
+                placeholder="Link text"
+                className={INPUT}
+              />
+              <input
+                value={block.href}
+                onChange={(e) => update({ ...block, href: e.target.value })}
+                placeholder="https://example.com or /contact"
+                className={INPUT}
+              />
+              <label className="flex items-center gap-2 text-sm text-foreground-secondary">
+                <input
+                  type="checkbox"
+                  checked={block.newTab}
+                  onChange={(e) => update({ ...block, newTab: e.target.checked })}
+                />
+                Open in new tab
+              </label>
             </div>
           )}
         </div>

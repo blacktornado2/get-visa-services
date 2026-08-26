@@ -110,6 +110,18 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     ))}
                   </ul>
                 );
+              case "link":
+                return (
+                  <p key={i}>
+                    <a
+                      href={block.href}
+                      className="text-accent underline underline-offset-2"
+                      {...(block.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    >
+                      {block.text}
+                    </a>
+                  </p>
+                );
               default:
                 return (
                   <p key={i} className="text-foreground-secondary">

@@ -1,10 +1,28 @@
 import { z } from "zod";
 
+// Accepts either a valid absolute URL ("https://boi.gov.in") or a path starting
+// with "/" ("/contact", "/blog/schengen-guide"); rejects bare strings like "contact-us".
+export function isAbsoluteUrlOrSitePath(value: string): boolean {
+  if (value.startsWith("/")) return true;
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const blogBlockSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("paragraph"), text: z.string().min(1) }),
   z.object({ type: z.literal("heading"), text: z.string().min(1) }),
   z.object({ type: z.literal("list"), items: z.array(z.string().min(1)).min(1) }),
   z.object({ type: z.literal("image"), seed: z.string(), alt: z.string() }),
+  z.object({
+    type: z.literal("link"),
+    text: z.string().min(1),
+    href: z.string().min(1).refine(isAbsoluteUrlOrSitePath, "Must be a full URL or a path starting with /"),
+    newTab: z.boolean(),
+  }),
 ]);
 
 export const blogPostInputSchema = z.object({
