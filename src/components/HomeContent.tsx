@@ -17,6 +17,8 @@ import { testimonials } from "@/data/testimonials";
 import { faqs } from "@/data/faqs";
 import { matchesFilters, type CountryFilters } from "@/lib/country-filters";
 
+const MOBILE_CARD_LIMIT = 10;
+
 export function HomeContent({
   popularCountries,
   posts,
@@ -47,10 +49,22 @@ export function HomeContent({
           <FilterBar variant="search" filters={filters} onChange={setFilters} />
         </div>
         <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
-          {filteredCountries.map((c) => (
-            <CountryCard key={c.name} country={c} />
+          {filteredCountries.map((c, i) => (
+            // Phones show only the first MOBILE_CARD_LIMIT cards unless the visitor is
+            // searching; desktop always shows them all.
+            <div key={c.name} className={!filters.search && i >= MOBILE_CARD_LIMIT ? "hidden md:block" : ""}>
+              <CountryCard country={c} />
+            </div>
           ))}
         </div>
+        {!filters.search && filteredCountries.length > MOBILE_CARD_LIMIT && (
+          <a
+            href="/countries"
+            className="mt-8 flex w-full items-center justify-center rounded-btn border border-card-border py-3 text-sm font-semibold text-accent active:scale-[0.98] md:hidden"
+          >
+            View all countries →
+          </a>
+        )}
       </section>
 
       <HowItWorks />

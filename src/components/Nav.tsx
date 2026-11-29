@@ -12,7 +12,7 @@ const NAV_LINKS = [
 export function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 h-[68px] border-b border-white/10 bg-nav-surface/92 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-8">
+      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-4 md:px-8">
         <Link href="/" className="flex shrink-0 items-center">
           {/* White-on-transparent lockup, so it sits directly on the maroon bar —
               no white disc behind it, which would hide it. */}
@@ -29,13 +29,14 @@ export function Nav() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 md:gap-3">
           <ThemeToggle />
           <Link
             href="/contact"
-            className="rounded-btn bg-[linear-gradient(135deg,var(--gradient-cta-start),var(--gradient-cta-end))] px-5 py-2 text-sm font-semibold text-white transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.98]"
+            className="whitespace-nowrap rounded-btn bg-[linear-gradient(135deg,var(--gradient-cta-start),var(--gradient-cta-end))] px-3 py-2 text-[13px] font-semibold text-white transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.98] md:px-5 md:text-sm"
           >
-            Get Free Consultation
+            <span className="md:hidden">Free Consultation</span>
+            <span className="hidden md:inline">Get Free Consultation</span>
           </Link>
         </div>
       </div>
