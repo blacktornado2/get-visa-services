@@ -44,7 +44,7 @@ export function HomeContent({
           Trusted visa support for the destinations Indian travelers book most.
         </p>
         <div className="mt-8">
-          <FilterBar variant="selects" filters={filters} onChange={setFilters} />
+          <FilterBar variant="search" filters={filters} onChange={setFilters} />
         </div>
         <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
           {filteredCountries.map((c) => (

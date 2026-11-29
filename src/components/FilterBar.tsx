@@ -18,22 +18,9 @@ const COUNTRIES_PILL_OPTIONS = [
   { value: "evisa", label: "⚡ e-Visa Available" },
 ];
 
-const VISA_CATEGORY_OPTIONS = [
-  { value: "all", label: "All Visa Types" },
-  { value: "evisa", label: "⚡ e-Visa / Online" },
-  { value: "arrival", label: "🛬 Visa on Arrival" },
-  { value: "embassy", label: "🏛️ Embassy Visa" },
-];
-
-const PROCESSING_OPTIONS = [
-  { value: "all", label: "Any Processing Time" },
-  { value: "fast", label: "⚡ Fast (≤5 days)" },
-  { value: "medium", label: "📅 Medium (6–21 days)" },
-  { value: "slow", label: "🕐 Longer (21+ days)" },
-];
-
 type Props = {
-  variant: "pills" | "selects";
+  // "search" shows only the search box; "pills" adds the region buttons.
+  variant: "pills" | "search";
   filters: CountryFilters;
   onChange: (filters: CountryFilters) => void;
 };
@@ -71,43 +58,7 @@ export function FilterBar({ variant, filters, onChange }: Props) {
             </button>
           ))}
         </div>
-      ) : (
-        <>
-          <select
-            value={filters.region}
-            onChange={(e) => onChange({ ...filters, region: e.target.value })}
-            className="rounded-pill border border-card-border bg-surface px-4 py-2 text-sm text-foreground"
-          >
-            {REGION_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={filters.visaCategory}
-            onChange={(e) => onChange({ ...filters, visaCategory: e.target.value })}
-            className="rounded-pill border border-card-border bg-surface px-4 py-2 text-sm text-foreground"
-          >
-            {VISA_CATEGORY_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={filters.processingSpeed}
-            onChange={(e) => onChange({ ...filters, processingSpeed: e.target.value })}
-            className="rounded-pill border border-card-border bg-surface px-4 py-2 text-sm text-foreground"
-          >
-            {PROCESSING_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </>
-      )}
+      ) : null}
     </div>
   );
 }
