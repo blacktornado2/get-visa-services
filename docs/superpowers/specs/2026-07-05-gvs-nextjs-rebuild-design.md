@@ -108,6 +108,8 @@ Note: only 12 of 39 are flagged `popular: true` above (France, UK, USA, Canada, 
 
 Country card behavior (both Home and Countries pages, shared `CountryCard` component): `aspect-ratio: 3/4`, background photo (unsplash primary, picsum fallback, `flagcdn.com/w640/un.png` final fallback), zooms 1.08x on hover, round flag badge (flagcdn.com) centered mid-card, "e-Visa"/"Popular" badges, frosted-glass bottom panel with name / type tag / "Get visa by {date}" line, difficulty pill (Easy `#1F8A5B` / Moderate `#C9A84C` / Hard `#C94C4C`), fee. Click opens a modal with full details (+ `notes`) and an "Apply for {name} Visa" CTA linking to `/contact`.
 
+> **Later change (2026-11-29):** the Home dropdown filters were removed (search only), and phones now get a compact country-card caption and a 10-card limit. See `2026-11-29-mobile-first-pass-design.md`.
+
 ### Filter taxonomies
 - **Countries page**: search (name substring) + region pill bar (`all`, `europe` 🌍 Europe/Schengen, `americas` 🌎 Americas, `asia` 🌏 Asia Pacific, `middleeast` 🕌 Middle East, `africa` 🌍 Africa, `evisa` ⚡ e-Visa Available). No visa-type/processing-time selects on this page (matches prototype).
 - **Home popular-countries filter bar**: search + 3 `<select>`s — Region (same list as above minus the `evisa` pill), Visa Type (`all`/`evisa` ⚡ e-Visa/Online/`arrival` 🛬 Visa on Arrival/`embassy` 🏛️ Embassy Visa — maps to `visaCategory`), Processing Time (`all`/`fast` ⚡ ≤5 days/`medium` 📅 6–21 days/`slow` 🕐 22+ days — maps to `processingDaysEstimate`). All combine with AND logic, client-side.

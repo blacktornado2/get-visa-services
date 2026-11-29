@@ -140,6 +140,8 @@ The country form has the flat fields, then repeatable editors for packages (name
 
 Saving runs the Server Action, which validates, writes, revalidates the affected paths, and returns a result the form surfaces inline.
 
+> **Later change (2026-11-29):** Hungary's landmark photo is served from `public/landmarks/hu.jpg` rather than Blob; see `2026-11-29-mobile-first-pass-design.md`.
+
 Replacing an image deletes the previous blob after the row is successfully updated, so a failed save never orphans the image still in use.
 
 ## Auth

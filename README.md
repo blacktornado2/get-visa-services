@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GVS — Get Visa Services
 
-## Getting Started
+Marketing site for GVS, a tourist-visa consultancy for Indian travellers. Live at
+[getvisaservices.in](https://www.getvisaservices.in), deployed on Vercel from `main`.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router; read `AGENTS.md` before writing code — APIs differ
+from older versions), React 19, Tailwind CSS v4, Postgres on Neon via Drizzle ORM,
+images in Vercel Blob, Vitest.
+
+## Local setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The site reads all countries and blog posts from Postgres, so it needs a database URL
+before `npm run dev` will render anything.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Create `.env.local` (gitignored) with the variables listed in `.env.example`.
+2. `DATABASE_URL` — copy the connection string from the Neon console
+   (project → **Connect** → pooled connection string). Vercel marks it as a Secret, so
+   neither the dashboard nor `vercel env pull` will show its value; a pull writes
+   `"[SENSITIVE]"` placeholders that you must replace by hand.
+3. `ADMIN_PASSWORD` and `BLOB_READ_WRITE_TOKEN` are only needed to log in to `/admin`
+   locally and to upload images. The public pages work without them.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> **The URL in `.env.local` is the live production database.** Viewing pages is
+> read-only, but anything saved through `/admin` locally changes the real site.
 
-## Learn More
+```bash
+npm run dev      # http://localhost:3000
+npm test         # Vitest unit tests
+npm run lint
+```
 
-To learn more about Next.js, take a look at the following resources:
+The database scripts (`db:generate`, `db:migrate`, `db:seed`) load `.env`, not
+`.env.local`. `db:seed` re-imports the fixtures in `src/server/__fixtures__/` and
+re-uploads images — don't point it at production casually.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things live
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Path | What |
+| --- | --- |
+| `src/app/` | Pages: home, countries, country detail, blog, about, contact, services, privacy, terms |
+| `src/app/admin/` | Password-protected editor for countries and blog posts (`/admin`) |
+| `src/proxy.ts` | Guards `/admin/*` with the `ADMIN_PASSWORD` cookie (Next 16's replacement for middleware) |
+| `src/server/` | The only code that touches Postgres: queries, Server Actions, zod schemas, mappers |
+| `src/components/` | Shared UI (`CountryCard`, `FilterBar`, `Nav`, `ThemeToggle`, `DocumentList`, …) |
+| `drizzle/` | SQL migrations |
+| `public/landmarks/`, `public/scenery/` | Fallback copies of country photos (see below) |
+| `docs/superpowers/` | Dated design specs and implementation plans |
 
-## Deploy on Vercel
+## Country images
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Each country has a portrait **landmark** photo (480×800, used on cards and the country
+page) and a wide **scenery** photo (country page hero). The database stores their URLs in
+`landmark_image_url` / `scenery_image_url`; most point to Vercel Blob. When a URL is
+empty the site falls back to `/landmarks/{code}.jpg` and `/scenery/{code}.jpg` in
+`public/`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Hungary's landmark photo is the exception: it lives in `public/landmarks/hu.jpg`
+(Wikimedia Commons, public domain) and its row points to that path, because Blob uploads
+need a token that isn't available locally. New images normally go in through `/admin`.
+
+## Publishing content changes
+
+Pages are statically generated. Saving in `/admin` revalidates the affected pages, so
+changes appear right away. **Editing the database directly does not** — those changes
+show up after the next deploy (push to `main`).
+
+## Mobile-first
+
+Write styles for phones first and add `md:` (768px) overrides for desktop. Several
+components deliberately differ on phones — see
+`docs/superpowers/specs/2026-11-29-mobile-first-pass-design.md`. Check both a phone width
+(375px) and a desktop width when changing layout.
+
+## Troubleshooting
+
+- **New Tailwind classes have no effect locally** (e.g. a new `md:inline` does nothing):
+  the dev server's cache is stale. Stop it, `rm -rf .next`, and start it again.
+- **`git` fails with an Xcode license error on macOS:** run
+  `sudo xcodebuild -license accept`, or switch to the Command Line Tools with
+  `sudo xcode-select -s /Library/Developer/CommandLineTools`.
