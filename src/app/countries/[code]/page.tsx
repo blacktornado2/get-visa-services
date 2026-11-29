@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Check, TriangleAlert, FileText, LogIn, Clock, IndianRupee, CalendarCheck, Gauge, CalendarRange, type LucideIcon } from "lucide-react";
+import { FileText, LogIn, Clock, IndianRupee, CalendarCheck, Gauge, CalendarRange, type LucideIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { Country } from "@/data/types";
 import { getAllCountries, getCountryByCode } from "@/server/countries/queries";
@@ -10,6 +10,7 @@ import { PackageSwitcher } from "@/components/PackageSwitcher";
 import { GuaranteeCard } from "@/components/GuaranteeCard";
 import { TrustBadge } from "@/components/TrustBadge";
 import { Reveal } from "@/components/Reveal";
+import { DocumentList } from "@/components/DocumentList";
 
 const difficultyColor: Record<Country["difficulty"], string> = {
   Easy: "text-difficulty-easy",
@@ -29,11 +30,11 @@ function InfoField({
   valueClassName?: string;
 }) {
   return (
-    <div className="flex items-center gap-3">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10">
-        <Icon size={20} className="text-accent" />
+    <div className="flex items-center gap-2.5 md:gap-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/10 md:h-11 md:w-11">
+        <Icon className="h-[18px] w-[18px] text-accent md:h-5 md:w-5" />
       </span>
-      <div>
+      <div className="min-w-0">
         <dt className="text-foreground-secondary">{label}</dt>
         <dd
           className={`mt-0.5 font-semibold underline decoration-1 underline-offset-2 ${valueClassName ?? "text-foreground"}`}
@@ -95,7 +96,10 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
       {faqJsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       )}
-      <section className="relative isolate overflow-hidden px-8 py-[110px] pb-[96px] text-white">
+      {/* Mobile-first: on small screens the hero is taller and the facts card below
+          overlaps its bottom edge (the side landmark photo is hidden). From md up
+          the original two-photo layout is restored. */}
+      <section className="relative isolate overflow-hidden px-5 pb-[120px] pt-[88px] text-white md:px-8 md:pb-[96px] md:pt-[110px]">
         {/* Wide scenery shot behind the hero — a different subject than the portrait
             landmark in /landmarks used by the card and the detail panel below.
             Neutral black overlays only: a flat wash to knock the photo back, plus a
@@ -114,18 +118,31 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
         />
 
         <div className="mx-auto max-w-[1200px]">
-          <h1 className="font-display text-5xl font-bold [text-shadow:0_2px_6px_rgba(0,0,0,0.55),0_10px_36px_rgba(0,0,0,0.6)]">
+          <h1 className="font-display text-4xl font-bold [text-shadow:0_2px_6px_rgba(0,0,0,0.55),0_10px_36px_rgba(0,0,0,0.6)] md:text-5xl">
             {country.flag} {country.name}
           </h1>
-          <span className="mt-4 inline-block rounded-pill border border-white/25 bg-black/25 px-4 py-1 text-sm font-semibold text-white backdrop-blur-sm">
-            {country.type}
-          </span>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="inline-block rounded-pill border border-white/25 bg-black/25 px-4 py-1 text-sm font-semibold text-white backdrop-blur-sm">
+              {country.type}
+            </span>
+            {/* On desktop these badges sit on the landmark photo; mobile hides that photo. */}
+            {country.evisa && (
+              <span className="rounded-pill bg-accent/90 px-3 py-1 text-xs font-semibold text-white md:hidden">
+                e-Visa
+              </span>
+            )}
+            {country.popular && (
+              <span className="rounded-pill bg-white/90 px-3 py-1 text-xs font-semibold text-black md:hidden">
+                Popular
+              </span>
+            )}
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1200px] px-8 py-[100px]">
+      <section className="mx-auto max-w-[1200px] px-5 pb-16 md:px-8 md:py-[100px]">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-5">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-card border border-card-border md:col-span-2">
+          <div className="relative hidden aspect-[3/4] overflow-hidden rounded-card border border-card-border md:col-span-2 md:block">
             <img
               src={country.landmarkImageUrl ?? `/landmarks/${country.code}.jpg`}
               alt={`Famous landmark in ${country.name}`}
@@ -146,9 +163,11 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
           </div>
 
           <div className="md:col-span-3">
-            <TrustBadge className="mb-6" />
+            <div className="hidden md:block">
+              <TrustBadge className="mb-6" />
+            </div>
 
-            <dl className="grid grid-cols-1 gap-x-6 gap-y-6 text-sm sm:grid-cols-2">
+            <dl className="relative z-10 -mt-[72px] grid grid-cols-2 gap-x-4 gap-y-5 rounded-card border border-card-border bg-surface p-5 text-[13px] shadow-[0_12px_32px_rgba(26,10,15,0.12)] md:mt-0 md:gap-x-6 md:gap-y-6 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:text-sm md:shadow-none">
               <InfoField icon={FileText} label="Visa Type" value={country.type} />
               <InfoField icon={LogIn} label="Entry" value={country.entry} />
               <InfoField icon={Clock} label="Processing Time" value={country.processing} />
@@ -168,6 +187,10 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
                 <InfoField icon={CalendarRange} label="Length of Stay" value={country.lengthOfStay} />
               )}
             </dl>
+
+            <div className="mt-6 md:hidden">
+              <TrustBadge />
+            </div>
 
             <GuaranteeCard />
 
@@ -201,21 +224,8 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
             <p className="mt-2 text-foreground-secondary">
               Have these ready before you start your {country.name} visa application.
             </p>
-            <div className="mt-8 rounded-card border border-card-border bg-surface p-8">
-              <ul className="grid grid-cols-1 gap-x-10 gap-y-4 sm:grid-cols-2">
-                {country.documents.map((doc) => (
-                  <li key={doc} className="flex items-center gap-3 text-sm">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/10">
-                      <Check size={14} className="text-accent" />
-                    </span>
-                    <span className="text-foreground">{doc}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8 flex items-start gap-3 rounded-btn border border-accent/30 bg-accent/5 px-4 py-3 text-sm text-foreground-secondary">
-                <TriangleAlert size={16} className="mt-0.5 shrink-0 text-accent" />
-                Submit correct and complete documents to avoid delays or rejection.
-              </div>
+            <div className="mt-6 rounded-card border border-card-border bg-surface p-5 md:mt-8 md:p-8">
+              <DocumentList documents={country.documents} />
             </div>
           </Reveal>
         )}
