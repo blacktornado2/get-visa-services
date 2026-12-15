@@ -21,9 +21,4 @@ export const faqs: Faq[] = [
     answer:
       "Yes — you'll receive WhatsApp updates at every stage, from document verification through embassy submission to visa issuance.",
   },
-  {
-    question: "Which cities do you operate from in India?",
-    answer:
-      "We have offices in Mumbai (HQ), Delhi, and Bangalore, and serve clients across India via phone, WhatsApp, and courier document pickup.",
-  },
 ];

@@ -50,10 +50,7 @@ export default function TermsPage() {
               since they go directly to that authority.
             </p>
             <p className="mt-3">
-              Our own service fee is non-refundable once processing has started, except where covered by our GVS
-              Guarantee: if we miss the processing date we promised you, or your application is rejected, we refund
-              our service fee in full. Details of the GVS Guarantee are shown on the relevant country page at the
-              time of application.
+              Our own service fee is non-refundable once processing has started.
             </p>
           </div>
 
@@ -70,8 +67,7 @@ export default function TermsPage() {
             <h2 className="font-display text-2xl font-bold text-foreground">5. Limitation of Liability</h2>
             <p className="mt-3">
               We are not liable for embassy decisions, processing delays, or any travel-related losses (such as
-              non-refundable flights or hotel bookings) arising from a visa being delayed or refused, except as
-              expressly covered by the GVS Guarantee described above.
+              non-refundable flights or hotel bookings) arising from a visa being delayed or refused.
             </p>
           </div>
 

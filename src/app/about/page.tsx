@@ -21,7 +21,7 @@ const VALUES = [
   {
     title: "Honesty First",
     description:
-      "If your profile has a weak spot, we tell you before you pay — not after a rejection. No false promises, no guaranteed-approval claims.",
+      "If your profile has a weak spot, we tell you before you pay — not after a rejection. No false promises, no approval claims.",
   },
   {
     title: "Speed Without Shortcuts",
