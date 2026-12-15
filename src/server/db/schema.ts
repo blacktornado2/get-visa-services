@@ -28,6 +28,11 @@ export const countries = pgTable(
     packages: jsonb("packages").$type<VisaPackage[]>(),
     documents: jsonb("documents").$type<string[]>(),
     faqs: jsonb("faqs").$type<Faq[]>(),
+    // Related-content sections: automatic by default, or hand-picked in /admin.
+    autoRelatedPosts: boolean("auto_related_posts").notNull().default(true),
+    relatedPostSlugs: jsonb("related_post_slugs").$type<string[]>().notNull().default([]),
+    autoSimilarCountries: boolean("auto_similar_countries").notNull().default(true),
+    similarCountryCodes: jsonb("similar_country_codes").$type<string[]>().notNull().default([]),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -49,6 +54,11 @@ export const blogPosts = pgTable(
     content: jsonb("content").$type<BlogBlock[]>().notNull(),
     isPublished: boolean("is_published").notNull().default(false),
     isFeatured: boolean("is_featured").notNull().default(false),
+    // Related-content sections: automatic by default, or hand-picked in /admin.
+    autoCoveredCountries: boolean("auto_covered_countries").notNull().default(true),
+    coveredCountryCodes: jsonb("covered_country_codes").$type<string[]>().notNull().default([]),
+    autoMorePosts: boolean("auto_more_posts").notNull().default(true),
+    morePostSlugs: jsonb("more_post_slugs").$type<string[]>().notNull().default([]),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("blog_posts_one_featured").on(t.isFeatured).where(sql`${t.isFeatured}`)]

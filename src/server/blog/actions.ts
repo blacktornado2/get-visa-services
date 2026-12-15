@@ -7,6 +7,7 @@ import { blogPosts } from "@/server/db/schema";
 import { blogPostInputSchema } from "@/server/schema/blog";
 import type { ActionResult } from "@/server/countries/actions";
 import { assertAdmin } from "@/server/auth";
+import { postLinkColumns } from "./mappers";
 
 function revalidatePost(slug: string) {
   revalidatePath(`/blog/${slug}`);
@@ -36,7 +37,13 @@ export async function upsertPost(input: unknown, opts?: { requireNew?: boolean }
     }
   }
 
-  const row = { ...parsed.data, heroImageUrl: parsed.data.heroImageUrl ?? null, updatedAt: new Date() };
+  const { coveredCountries, morePosts, ...fields } = parsed.data;
+  const row = {
+    ...fields,
+    heroImageUrl: fields.heroImageUrl ?? null,
+    ...postLinkColumns({ coveredCountries, morePosts }),
+    updatedAt: new Date(),
+  };
   if (row.isFeatured) {
     await db.update(blogPosts).set({ isFeatured: false }).where(eq(blogPosts.isFeatured, true));
   }

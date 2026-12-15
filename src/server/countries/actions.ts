@@ -7,6 +7,7 @@ import { db } from "@/server/db/client";
 import { countries } from "@/server/db/schema";
 import { countryInputSchema } from "@/server/schema/country";
 import { assertAdmin } from "@/server/auth";
+import { linkColumns } from "./mappers";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -75,6 +76,7 @@ export async function upsertCountry(input: unknown, opts?: { requireNew?: boolea
     packages: data.packages ?? null,
     documents: data.documents ?? null,
     faqs: data.faqs ?? null,
+    ...linkColumns(data),
     updatedAt: new Date(),
   };
 

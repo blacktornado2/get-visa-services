@@ -1,7 +1,10 @@
 import type { Country, CountryRegion, Difficulty, VisaCategory } from "@/data/types";
 import type { CountryRow, NewCountryRow } from "@/server/db/schema";
+import { columnsToLinkSetting, linkSettingOrDefault } from "@/lib/link-settings";
 
 export function rowToCountry(row: CountryRow): Country {
+  const relatedPosts = columnsToLinkSetting(row.autoRelatedPosts, row.relatedPostSlugs);
+  const similarCountries = columnsToLinkSetting(row.autoSimilarCountries, row.similarCountryCodes);
   return {
     name: row.name,
     flag: row.flag,
@@ -23,6 +26,8 @@ export function rowToCountry(row: CountryRow): Country {
     ...(row.faqs !== null ? { faqs: row.faqs } : {}),
     ...(row.landmarkImageUrl !== null ? { landmarkImageUrl: row.landmarkImageUrl } : {}),
     ...(row.sceneryImageUrl !== null ? { sceneryImageUrl: row.sceneryImageUrl } : {}),
+    ...(relatedPosts ? { relatedPosts } : {}),
+    ...(similarCountries ? { similarCountries } : {}),
   };
 }
 
@@ -48,5 +53,18 @@ export function countryToRow(country: Country): NewCountryRow {
     packages: country.packages ?? null,
     documents: country.documents ?? null,
     faqs: country.faqs ?? null,
+    ...linkColumns(country),
+  };
+}
+
+// The four related-content columns for a country, defaults filled in.
+export function linkColumns(country: Pick<Country, "relatedPosts" | "similarCountries">) {
+  const relatedPosts = linkSettingOrDefault(country.relatedPosts);
+  const similarCountries = linkSettingOrDefault(country.similarCountries);
+  return {
+    autoRelatedPosts: relatedPosts.auto,
+    relatedPostSlugs: relatedPosts.picks,
+    autoSimilarCountries: similarCountries.auto,
+    similarCountryCodes: similarCountries.picks,
   };
 }

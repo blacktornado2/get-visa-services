@@ -1,8 +1,11 @@
 import type { BlogPost } from "@/data/types";
 import type { BlogPostRow, NewBlogPostRow } from "@/server/db/schema";
 import { formatDisplayDate, parseDisplayDate } from "@/lib/blog-dates";
+import { columnsToLinkSetting, linkSettingOrDefault } from "@/lib/link-settings";
 
 export function rowToPost(row: BlogPostRow): BlogPost {
+  const coveredCountries = columnsToLinkSetting(row.autoCoveredCountries, row.coveredCountryCodes);
+  const morePosts = columnsToLinkSetting(row.autoMorePosts, row.morePostSlugs);
   return {
     slug: row.slug,
     title: row.title,
@@ -11,6 +14,8 @@ export function rowToPost(row: BlogPostRow): BlogPost {
     excerpt: row.excerpt,
     imageSeed: row.heroImageUrl ?? "",
     content: row.content,
+    ...(coveredCountries ? { coveredCountries } : {}),
+    ...(morePosts ? { morePosts } : {}),
   };
 }
 
@@ -31,5 +36,18 @@ export function postToRow(
     content: post.content,
     isPublished: flags.isPublished,
     isFeatured: flags.isFeatured,
+    ...postLinkColumns(post),
+  };
+}
+
+// The four related-content columns for a post, defaults filled in.
+export function postLinkColumns(post: Pick<BlogPost, "coveredCountries" | "morePosts">) {
+  const coveredCountries = linkSettingOrDefault(post.coveredCountries);
+  const morePosts = linkSettingOrDefault(post.morePosts);
+  return {
+    autoCoveredCountries: coveredCountries.auto,
+    coveredCountryCodes: coveredCountries.picks,
+    autoMorePosts: morePosts.auto,
+    morePostSlugs: morePosts.picks,
   };
 }

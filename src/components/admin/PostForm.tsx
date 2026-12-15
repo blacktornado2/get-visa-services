@@ -7,18 +7,26 @@ import { upsertPost, deletePost } from "@/server/blog/actions";
 import { Field, CheckField } from "./Field";
 import { BlockEditor } from "./BlockEditor";
 import { parseDisplayDate } from "@/lib/blog-dates";
+import { LinkPicker, type PickerOption } from "./LinkPicker";
+import { RELATED_LIMITS } from "@/lib/related-content";
 
 export function PostForm({
   post,
   isFeatured,
   isNew = false,
+  postOptions,
+  countryOptions,
 }: {
   post: BlogPost;
   isFeatured: boolean;
   isNew?: boolean;
+  postOptions: PickerOption[];
+  countryOptions: PickerOption[];
 }) {
   const router = useRouter();
   const [blocks, setBlocks] = useState<BlogBlock[]>(post.content);
+  const [coveredCountries, setCoveredCountries] = useState(post.coveredCountries);
+  const [morePosts, setMorePosts] = useState(post.morePosts);
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -43,6 +51,8 @@ export function PostForm({
           // nothing reads isPublished back into the form.
           isPublished: true,
           isFeatured: formData.get("isFeatured") === "on",
+          coveredCountries,
+          morePosts,
         },
         isNew ? { requireNew: true } : undefined
       );
@@ -95,6 +105,25 @@ export function PostForm({
       </div>
 
       <BlockEditor blocks={blocks} onChange={setBlocks} />
+
+      <div className="mt-8 space-y-4 border-t border-card-border pt-6">
+        <p className="font-display text-lg font-semibold text-foreground">Related content</p>
+        <LinkPicker
+          label="Visas covered in this guide (countries)"
+          autoHint="Lists every country this post links to or mentions by name."
+          setting={coveredCountries}
+          options={countryOptions}
+          onChange={setCoveredCountries}
+        />
+        <LinkPicker
+          label="More articles (blog posts)"
+          autoHint="Shows 3 other posts: ones about the same countries first, then the newest."
+          setting={morePosts}
+          options={postOptions.filter((o) => o.value !== post.slug)}
+          max={RELATED_LIMITS.morePosts}
+          onChange={setMorePosts}
+        />
+      </div>
 
       <div className="mt-6 flex items-center gap-4">
         <button

@@ -7,12 +7,24 @@ import { upsertCountry, deleteCountry } from "@/server/countries/actions";
 import { Field, SelectField, CheckField } from "./Field";
 import { RepeatableList } from "./RepeatableList";
 import { ImageSlot } from "./ImageSlot";
+import { LinkPicker, type PickerOption } from "./LinkPicker";
+import { RELATED_LIMITS } from "@/lib/related-content";
 
 const REGIONS = ["europe", "americas", "asia", "middleeast", "africa"] as const;
 const CATEGORIES = ["evisa", "arrival", "embassy"] as const;
 const DIFFICULTIES = ["Easy", "Moderate", "Hard"] as const;
 
-export function CountryForm({ country, isNew = false }: { country: Country; isNew?: boolean }) {
+export function CountryForm({
+  country,
+  isNew = false,
+  postOptions,
+  countryOptions,
+}: {
+  country: Country;
+  isNew?: boolean;
+  postOptions: PickerOption[];
+  countryOptions: PickerOption[];
+}) {
   const router = useRouter();
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -22,6 +34,8 @@ export function CountryForm({ country, isNew = false }: { country: Country; isNe
   const [faqs, setFaqs] = useState(country.faqs ?? []);
   const [landmarkUrl, setLandmarkUrl] = useState(country.landmarkImageUrl ?? null);
   const [sceneryUrl, setSceneryUrl] = useState(country.sceneryImageUrl ?? null);
+  const [relatedPosts, setRelatedPosts] = useState(country.relatedPosts);
+  const [similarCountries, setSimilarCountries] = useState(country.similarCountries);
 
   async function onSubmit(formData: FormData) {
     setSaving(true);
@@ -55,6 +69,8 @@ export function CountryForm({ country, isNew = false }: { country: Country; isNe
           packages: packages.length ? packages : null,
           documents: documents.length ? documents : null,
           faqs: faqs.length ? faqs : null,
+          relatedPosts,
+          similarCountries,
         },
         isNew ? { requireNew: true } : undefined
       );
@@ -188,6 +204,26 @@ export function CountryForm({ country, isNew = false }: { country: Country; isNe
           </div>
         )}
       />
+
+      <div className="mt-8 space-y-4 border-t border-card-border pt-6">
+        <p className="font-display text-lg font-semibold text-foreground">Related content</p>
+        <LinkPicker
+          label="Visa guides (blog posts)"
+          autoHint="Shows up to 3 of the newest posts that link to or mention this country."
+          setting={relatedPosts}
+          options={postOptions}
+          max={RELATED_LIMITS.relatedPosts}
+          onChange={setRelatedPosts}
+        />
+        <LinkPicker
+          label="Similar countries"
+          autoHint="Shows 4 countries from the same region, popular ones first."
+          setting={similarCountries}
+          options={countryOptions.filter((o) => o.value !== country.code)}
+          max={RELATED_LIMITS.similarCountries}
+          onChange={setSimilarCountries}
+        />
+      </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <ImageSlot label="Card image" value={landmarkUrl} prefix="landmarks" onChange={setLandmarkUrl} />

@@ -12,7 +12,7 @@ import { TrustBadge } from "@/components/TrustBadge";
 import { Reveal } from "@/components/Reveal";
 import { DocumentList } from "@/components/DocumentList";
 import { stripInlineLinks } from "@/lib/inline-links";
-import { postsForCountry, similarCountries } from "@/lib/related-content";
+import { relatedPostsFor, similarCountriesFor } from "@/lib/related-content";
 import { getPublishedPosts } from "@/server/blog/queries";
 import { BlogCard } from "@/components/BlogCard";
 import { CountryCard } from "@/components/CountryCard";
@@ -87,8 +87,8 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
   if (!country) notFound();
 
   const [allCountries, posts] = await Promise.all([getAllCountries(), getPublishedPosts()]);
-  const relatedPosts = postsForCountry(country, posts);
-  const similar = similarCountries(country, allCountries);
+  const relatedPosts = relatedPostsFor(country, posts);
+  const similar = similarCountriesFor(country, allCountries);
 
   const faqJsonLd = country.faqs && {
     "@context": "https://schema.org",

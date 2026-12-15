@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCountryByCode } from "@/server/countries/queries";
+import { getLinkPickerOptions } from "@/server/admin-options";
 import { CountryForm } from "@/components/admin/CountryForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditCountry({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  const country = await getCountryByCode(code);
+  const [country, options] = await Promise.all([getCountryByCode(code), getLinkPickerOptions()]);
   if (!country) notFound();
 
   return (
@@ -19,7 +20,7 @@ export default async function EditCountry({ params }: { params: Promise<{ code: 
         {country.flag} {country.name}
       </h1>
       <div className="mt-6">
-        <CountryForm country={country} />
+        <CountryForm country={country} {...options} />
       </div>
     </div>
   );

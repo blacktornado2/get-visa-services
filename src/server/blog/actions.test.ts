@@ -71,6 +71,27 @@ describe("upsertPost", () => {
     expect(onConflictDoUpdate).toHaveBeenCalled();
   });
 
+  it("saves related-content settings into their columns, defaulting to automatic", async () => {
+    const { upsertPost } = await import("./actions");
+    await upsertPost(validPost({ morePosts: { auto: false, picks: ["a", "b"] } }));
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({
+        autoCoveredCountries: true,
+        coveredCountryCodes: [],
+        autoMorePosts: false,
+        morePostSlugs: ["a", "b"],
+      })
+    );
+    expect(values).toHaveBeenCalledWith(expect.not.objectContaining({ morePosts: expect.anything() }));
+  });
+
+  it("rejects more hand-picked articles than the section shows", async () => {
+    const { upsertPost } = await import("./actions");
+    const result = await upsertPost(validPost({ morePosts: { auto: false, picks: ["a", "b", "c", "d"] } }));
+    expect(result.ok).toBe(false);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
   it("revalidates every post and country page, which list related posts", async () => {
     const { upsertPost } = await import("./actions");
     await upsertPost(validPost());

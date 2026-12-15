@@ -33,6 +33,19 @@ describe("country mappers", () => {
     expect("landmarkImageUrl" in result).toBe(false);
   });
 
+  it("omits related-content settings left at the default, and keeps changed ones", () => {
+    const row = asRow(countries[0]);
+    expect(row.autoRelatedPosts).toBe(true);
+    expect(row.similarCountryCodes).toEqual([]);
+    expect("relatedPosts" in rowToCountry(row)).toBe(false);
+
+    const custom = rowToCountry({ ...row, autoSimilarCountries: false, similarCountryCodes: ["de"] });
+    expect(custom.similarCountries).toEqual({ auto: false, picks: ["de"] });
+    // Automatic but with picks kept from an earlier manual setting.
+    const kept = rowToCountry({ ...row, relatedPostSlugs: ["x"] });
+    expect(kept.relatedPosts).toEqual({ auto: true, picks: ["x"] });
+  });
+
   it("preserves image urls when present", () => {
     const row = { ...asRow(countries[0]), landmarkImageUrl: "https://blob/x.jpg", sceneryImageUrl: null };
     expect(rowToCountry(row).landmarkImageUrl).toBe("https://blob/x.jpg");

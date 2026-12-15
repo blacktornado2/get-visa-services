@@ -17,6 +17,15 @@ describe("blog mappers", () => {
     }
   });
 
+  it("round-trips hand-picked related-content settings", () => {
+    const original: BlogPost = {
+      ...featuredPost,
+      coveredCountries: { auto: false, picks: ["fr", "it"] },
+      morePosts: { auto: true, picks: ["a"] },
+    };
+    expect(rowToPost(asRow(original, { isFeatured: false, isPublished: true }))).toStrictEqual(original);
+  });
+
   it("formats the stored date back into the display format", () => {
     const row = asRow(featuredPost, { isFeatured: true, isPublished: true });
     expect(rowToPost(row).date).toMatch(/^\d{1,2} \w{3} \d{4}$/);

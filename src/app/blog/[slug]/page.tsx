@@ -6,7 +6,7 @@ import { blogImageUrl } from "@/lib/blog-images";
 import { InlineText } from "@/components/InlineText";
 import { BlogCard } from "@/components/BlogCard";
 import { Reveal } from "@/components/Reveal";
-import { countriesInPost, morePosts } from "@/lib/related-content";
+import { coveredCountriesFor, morePostsFor } from "@/lib/related-content";
 import { getAllCountries } from "@/server/countries/queries";
 
 // "28 Jun 2026" → "2026-06-28" for JSON-LD/OG dates
@@ -49,8 +49,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound();
 
   const [countries, posts] = await Promise.all([getAllCountries(), getPublishedPosts()]);
-  const coveredCountries = countriesInPost(post, countries);
-  const nextPosts = morePosts(post, posts, countries);
+  const coveredCountries = coveredCountriesFor(post, countries);
+  const nextPosts = morePostsFor(post, posts, countries);
 
   const articleJsonLd = {
     "@context": "https://schema.org",

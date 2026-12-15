@@ -74,6 +74,27 @@ describe("upsertCountry", () => {
     expect(onConflictDoUpdate.mock.invocationCallOrder[0]).toBeLessThan(revalidatePath.mock.invocationCallOrder[0]);
   });
 
+  it("saves related-content settings into their columns, defaulting to automatic", async () => {
+    const { upsertCountry } = await import("./actions");
+    const france = fixtures.find((c) => c.code === "fr")!;
+    await upsertCountry({ ...france, similarCountries: { auto: false, picks: ["de", "it"] } });
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({
+        autoRelatedPosts: true,
+        relatedPostSlugs: [],
+        autoSimilarCountries: false,
+        similarCountryCodes: ["de", "it"],
+      })
+    );
+  });
+
+  it("rejects duplicate hand-picked countries", async () => {
+    const { upsertCountry } = await import("./actions");
+    const france = fixtures.find((c) => c.code === "fr")!;
+    const result = await upsertCountry({ ...france, similarCountries: { auto: false, picks: ["de", "de"] } });
+    expect(result.ok).toBe(false);
+  });
+
   it("revalidates every country and post page, which list related countries", async () => {
     const { upsertCountry } = await import("./actions");
     await upsertCountry(fixtures.find((c) => c.code === "fr"));

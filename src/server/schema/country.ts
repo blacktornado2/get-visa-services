@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { RELATED_LIMITS } from "@/lib/related-content";
+import { linkSettingSchema } from "./link-setting";
 
 export const visaPackageSchema = z.object({
   name: z.string().min(1),
@@ -32,6 +34,8 @@ export const countryInputSchema = z.object({
   packages: z.array(visaPackageSchema).nullable().optional(),
   documents: z.array(z.string().min(1)).nullable().optional(),
   faqs: z.array(faqSchema).nullable().optional(),
+  relatedPosts: linkSettingSchema(RELATED_LIMITS.relatedPosts),
+  similarCountries: linkSettingSchema(RELATED_LIMITS.similarCountries),
 });
 
 export type CountryInput = z.infer<typeof countryInputSchema>;

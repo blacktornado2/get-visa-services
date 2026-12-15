@@ -10,6 +10,12 @@ export type VisaPackage = {
   features: string[];
 };
 
+// How one related-content section on a page is filled: automatically (see
+// src/lib/related-content.ts) or from the admin's hand-picked slugs/codes, in
+// the order picked. Picks are kept while on automatic so switching back to
+// manual restores them. Absent means the default: automatic, nothing picked.
+export type LinkSetting = { auto: boolean; picks: string[] };
+
 export type Country = {
   name: string;
   flag: string;
@@ -35,6 +41,9 @@ export type Country = {
   // /landmarks/ and /scenery/ paths when absent.
   landmarkImageUrl?: string | null;
   sceneryImageUrl?: string | null;
+  // "Related guides" (blog slugs) and "Explore similar countries" (country codes).
+  relatedPosts?: LinkSetting;
+  similarCountries?: LinkSetting;
 };
 
 export type BlogBlock =
@@ -52,4 +61,7 @@ export type BlogPost = {
   excerpt: string;
   imageSeed: string;
   content: BlogBlock[];
+  // "Visas covered in this guide" (country codes) and "More articles" (blog slugs).
+  coveredCountries?: LinkSetting;
+  morePosts?: LinkSetting;
 };

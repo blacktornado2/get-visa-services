@@ -1,6 +1,15 @@
 import { describe, it, expect } from "vitest";
 import type { BlogBlock, BlogPost, Country } from "@/data/types";
-import { countriesInPost, morePosts, postsForCountry, similarCountries } from "./related-content";
+import {
+  countriesInPost,
+  coveredCountriesFor,
+  morePosts,
+  morePostsFor,
+  postsForCountry,
+  relatedPostsFor,
+  similarCountries,
+  similarCountriesFor,
+} from "./related-content";
 
 function country(code: string, name: string, region: Country["region"], popular = false): Country {
   return {
@@ -115,5 +124,42 @@ describe("morePosts", () => {
   it("falls back to newest first when the post covers no country", () => {
     const generic = post("generic", "Packing tips");
     expect(morePosts(generic, posts, all, 2).map((p) => p.slug)).toEqual(["new-japan", "current"]);
+  });
+});
+
+describe("manual vs automatic settings", () => {
+  const posts = [post("a", "France one"), post("b", "Japan"), post("c", "France two"), post("d", "Spain"), post("e", "x")];
+  const manual = (picks: string[]) => ({ auto: false, picks });
+
+  it("uses the automatic result when there is no setting or it is automatic", () => {
+    expect(relatedPostsFor(fr, posts).map((p) => p.slug)).toEqual(["a", "c"]);
+    expect(relatedPostsFor({ ...fr, relatedPosts: { auto: true, picks: ["b"] } }, posts).map((p) => p.slug)).toEqual([
+      "a",
+      "c",
+    ]);
+  });
+
+  it("uses hand-picked posts in the order picked, capped at the section's limit", () => {
+    const country = { ...fr, relatedPosts: manual(["d", "b", "e", "a"]) };
+    expect(relatedPostsFor(country, posts).map((p) => p.slug)).toEqual(["d", "b", "e"]);
+  });
+
+  it("returns nothing for manual with no picks, which hides the section", () => {
+    expect(relatedPostsFor({ ...fr, relatedPosts: manual([]) }, posts)).toEqual([]);
+    expect(coveredCountriesFor({ ...posts[0], coveredCountries: manual([]) }, all)).toEqual([]);
+  });
+
+  it("skips picks that no longer exist and never lists the page itself", () => {
+    expect(similarCountriesFor({ ...es, similarCountries: manual(["xx", "es", "jp"]) }, all).map((c) => c.code)).toEqual([
+      "jp",
+    ]);
+    expect(morePostsFor({ ...posts[0], morePosts: manual(["a", "gone", "d"]) }, posts, all).map((p) => p.slug)).toEqual([
+      "d",
+    ]);
+  });
+
+  it("lists every hand-picked covered country, with no limit", () => {
+    const p = { ...posts[1], coveredCountries: manual(["us", "ca", "fr", "de", "es", "nl"]) };
+    expect(coveredCountriesFor(p, all).map((c) => c.code)).toEqual(["us", "ca", "fr", "de", "es", "nl"]);
   });
 });

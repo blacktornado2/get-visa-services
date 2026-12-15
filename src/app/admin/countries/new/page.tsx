@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Country } from "@/data/types";
+import { getLinkPickerOptions } from "@/server/admin-options";
 import { CountryForm } from "@/components/admin/CountryForm";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,8 @@ const emptyCountry: Country = {
   notes: "",
 };
 
-export default function NewCountry() {
+export default async function NewCountry() {
+  const options = await getLinkPickerOptions();
   return (
     <div>
       <Link href="/admin" className="text-sm text-accent">
@@ -29,7 +31,7 @@ export default function NewCountry() {
       </Link>
       <h1 className="mt-4 font-display text-3xl font-bold text-foreground">New country</h1>
       <div className="mt-6">
-        <CountryForm country={emptyCountry} isNew />
+        <CountryForm country={emptyCountry} isNew {...options} />
       </div>
     </div>
   );

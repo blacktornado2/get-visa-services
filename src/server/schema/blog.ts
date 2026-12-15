@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { RELATED_LIMITS } from "@/lib/related-content";
+import { linkSettingSchema } from "./link-setting";
 
 // Accepts either a valid absolute URL ("https://boi.gov.in") or a path starting
 // with "/" ("/contact", "/blog/schengen-guide"); rejects bare strings like "contact-us".
@@ -38,6 +40,8 @@ export const blogPostInputSchema = z.object({
   content: z.array(blogBlockSchema).min(1),
   isPublished: z.boolean(),
   isFeatured: z.boolean(),
+  coveredCountries: linkSettingSchema(),
+  morePosts: linkSettingSchema(RELATED_LIMITS.morePosts),
 });
 
 export type BlogPostInput = z.infer<typeof blogPostInputSchema>;
