@@ -12,6 +12,10 @@ function revalidatePost(slug: string) {
   revalidatePath(`/blog/${slug}`);
   revalidatePath("/blog");
   revalidatePath("/");
+  // Posts feed "Related guides" on country pages and "More articles" on every
+  // other post, so a post change touches all of them.
+  revalidatePath("/blog/[slug]", "page");
+  revalidatePath("/countries/[code]", "page");
 }
 
 export async function upsertPost(input: unknown, opts?: { requireNew?: boolean }): Promise<ActionResult> {

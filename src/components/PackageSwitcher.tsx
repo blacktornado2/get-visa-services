@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Check } from "lucide-react";
+import { InlineText } from "@/components/InlineText";
 import type { VisaPackage } from "@/data/types";
 
 // "Standard Visa Package" -> "Standard". Falls back to the full name if it
@@ -120,7 +121,9 @@ export function PackageSwitcher({ packages }: { packages: VisaPackage[] }) {
               {pkg.features.map((feature) => (
                 <li key={feature} className="flex items-start gap-2.5 text-sm text-foreground-secondary">
                   <Check size={16} className="mt-0.5 shrink-0 text-accent" />
-                  {feature}
+                  <span>
+                    <InlineText text={feature} />
+                  </span>
                 </li>
               ))}
             </ul>

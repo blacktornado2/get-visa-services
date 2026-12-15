@@ -19,3 +19,14 @@ export function parseInlineLinks(text: string): InlineSegment[] {
 
   return segments;
 }
+
+// Plain-text version of a string that may contain `[text](href)` links —
+// for places that can't render links, like JSON-LD and meta descriptions.
+export function stripInlineLinks(text: string): string {
+  return text.replace(LINK_PATTERN, "$1");
+}
+
+// Anything that isn't a site-relative path (or an in-page anchor) leaves the site.
+export function isExternalHref(href: string): boolean {
+  return !href.startsWith("/") && !href.startsWith("#");
+}

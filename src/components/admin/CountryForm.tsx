@@ -143,7 +143,7 @@ export function CountryForm({ country, isNew = false }: { country: Country; isNe
               value={pkg.features.join("\n")}
               onChange={(e) => update({ ...pkg, features: e.target.value.split("\n").filter(Boolean) })}
               rows={5}
-              placeholder="One feature per line"
+              placeholder="One feature per line. Tip: [link text](/path) renders as a link"
               className="rounded-btn border border-card-border bg-background px-3 py-2 text-sm text-foreground sm:col-span-2"
             />
           </div>
@@ -159,7 +159,7 @@ export function CountryForm({ country, isNew = false }: { country: Country; isNe
           <input
             value={doc}
             onChange={(e) => update(e.target.value)}
-            placeholder="Passport valid 6 months"
+            placeholder="Passport valid 6 months — tip: [link text](/path) renders as a link"
             className="w-full rounded-btn border border-card-border bg-background px-3 py-2 text-sm text-foreground"
           />
         )}
@@ -182,7 +182,7 @@ export function CountryForm({ country, isNew = false }: { country: Country; isNe
               value={faq.answer}
               onChange={(e) => update({ ...faq, answer: e.target.value })}
               rows={3}
-              placeholder="Answer"
+              placeholder="Answer. Tip: [link text](/countries/us) renders as an inline link"
               className="w-full rounded-btn border border-card-border bg-background px-3 py-2 text-sm text-foreground"
             />
           </div>

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import type { Faq } from "@/data/faqs";
+import { InlineText } from "@/components/InlineText";
 
 function AccordionItem({
   question,
@@ -49,7 +50,9 @@ export function FaqAccordion({ faqs }: { faqs: Faq[] }) {
           isOpen={openIndex === i}
           onToggle={() => setOpenIndex(openIndex === i ? null : i)}
         >
-          <p className="pt-3 text-sm text-foreground-secondary">{faq.answer}</p>
+          <p className="pt-3 text-sm text-foreground-secondary">
+            <InlineText text={faq.answer} />
+          </p>
         </AccordionItem>
       ))}
       {rest.length > 0 && (
@@ -66,7 +69,9 @@ export function FaqAccordion({ faqs }: { faqs: Faq[] }) {
                 isOpen={openRestIndex === i}
                 onToggle={() => setOpenRestIndex(openRestIndex === i ? null : i)}
               >
-                <p className="pt-3 text-sm text-foreground-secondary">{faq.answer}</p>
+                <p className="pt-3 text-sm text-foreground-secondary">
+                  <InlineText text={faq.answer} />
+                </p>
               </AccordionItem>
             ))}
           </div>

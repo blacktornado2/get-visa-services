@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseInlineLinks } from "./inline-links";
+import { isExternalHref, parseInlineLinks, stripInlineLinks } from "./inline-links";
 
 describe("parseInlineLinks", () => {
   it("returns a single text segment when there is no link", () => {
@@ -40,5 +40,29 @@ describe("parseInlineLinks", () => {
 
   it("leaves malformed syntax (no closing paren) as plain text", () => {
     expect(parseInlineLinks("[broken](not-closed")).toEqual([{ type: "text", value: "[broken](not-closed" }]);
+  });
+});
+
+describe("stripInlineLinks", () => {
+  it("keeps link text and drops the href", () => {
+    expect(stripInlineLinks("See the [US visa guide](/countries/us) and [VFS](https://vfs.com).")).toBe(
+      "See the US visa guide and VFS."
+    );
+  });
+
+  it("leaves text without links unchanged", () => {
+    expect(stripInlineLinks("nothing here [broken](x")).toBe("nothing here [broken](x");
+  });
+});
+
+describe("isExternalHref", () => {
+  it("treats site paths and anchors as internal", () => {
+    expect(isExternalHref("/countries/us")).toBe(false);
+    expect(isExternalHref("#faq")).toBe(false);
+  });
+
+  it("treats absolute URLs as external", () => {
+    expect(isExternalHref("https://boi.gov.in")).toBe(true);
+    expect(isExternalHref("mailto:hi@example.com")).toBe(true);
   });
 });

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import { InlineText } from "@/components/InlineText";
 
 // How many documents a phone shows before "Show all". From md up every
 // document is always visible and the toggle is hidden.
@@ -24,7 +25,9 @@ export function DocumentList({ documents }: { documents: string[] }) {
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/10">
               <Check size={14} className="text-accent" />
             </span>
-            <span className="text-foreground">{doc}</span>
+            <span className="text-foreground">
+              <InlineText text={doc} />
+            </span>
           </li>
         ))}
       </ul>

@@ -74,6 +74,13 @@ describe("upsertCountry", () => {
     expect(onConflictDoUpdate.mock.invocationCallOrder[0]).toBeLessThan(revalidatePath.mock.invocationCallOrder[0]);
   });
 
+  it("revalidates every country and post page, which list related countries", async () => {
+    const { upsertCountry } = await import("./actions");
+    await upsertCountry(fixtures.find((c) => c.code === "fr"));
+    expect(revalidatePath).toHaveBeenCalledWith("/countries/[code]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/blog/[slug]", "page");
+  });
+
   it("revalidates the country page, the listing and the home page", async () => {
     const { upsertCountry } = await import("./actions");
     await upsertCountry(fixtures.find((c) => c.code === "fr"));

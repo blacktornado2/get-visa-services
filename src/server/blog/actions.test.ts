@@ -71,6 +71,13 @@ describe("upsertPost", () => {
     expect(onConflictDoUpdate).toHaveBeenCalled();
   });
 
+  it("revalidates every post and country page, which list related posts", async () => {
+    const { upsertPost } = await import("./actions");
+    await upsertPost(validPost());
+    expect(revalidatePath).toHaveBeenCalledWith("/blog/[slug]", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/countries/[code]", "page");
+  });
+
   it("revalidates the post page, the blog listing, and the home page", async () => {
     const { upsertPost } = await import("./actions");
     await upsertPost(validPost());

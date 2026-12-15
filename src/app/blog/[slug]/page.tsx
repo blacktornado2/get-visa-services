@@ -3,21 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getPublishedPosts } from "@/server/blog/queries";
 import { blogImageUrl } from "@/lib/blog-images";
-import { parseInlineLinks } from "@/lib/inline-links";
-
-// Renders `[text](href)` links found in a block's text as real inline <a> tags,
-// alongside the surrounding plain text — see src/lib/inline-links.ts.
-function renderInlineText(text: string) {
-  return parseInlineLinks(text).map((segment, i) =>
-    segment.type === "link" ? (
-      <a key={i} href={segment.href} className="text-accent">
-        {segment.text}
-      </a>
-    ) : (
-      <span key={i}>{segment.value}</span>
-    )
-  );
-}
+import { InlineText } from "@/components/InlineText";
+import { BlogCard } from "@/components/BlogCard";
+import { Reveal } from "@/components/Reveal";
+import { countriesInPost, morePosts } from "@/lib/related-content";
+import { getAllCountries } from "@/server/countries/queries";
 
 // "28 Jun 2026" → "2026-06-28" for JSON-LD/OG dates
 function toIsoDate(date: string): string {
@@ -57,6 +47,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) notFound();
+
+  const [countries, posts] = await Promise.all([getAllCountries(), getPublishedPosts()]);
+  const coveredCountries = countriesInPost(post, countries);
+  const nextPosts = morePosts(post, posts, countries);
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -102,7 +96,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               case "heading":
                 return (
                   <h2 key={i} className="pt-4 font-display text-2xl font-bold text-foreground">
-                    {renderInlineText(block.text)}
+                    <InlineText text={block.text} />
                   </h2>
                 );
               case "image":
@@ -120,7 +114,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     {block.items.map((item) => (
                       <li key={item} className="flex items-start gap-3 text-foreground-secondary">
                         <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                        <span>{renderInlineText(item)}</span>
+                        <span><InlineText text={item} /></span>
                       </li>
                     ))}
                   </ul>
@@ -140,12 +134,34 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               default:
                 return (
                   <p key={i} className="text-foreground-secondary">
-                    {renderInlineText(block.text)}
+                    <InlineText text={block.text} />
                   </p>
                 );
             }
           })}
         </div>
+
+        {coveredCountries.length > 0 && (
+          <div className="mt-12 rounded-card border border-card-border bg-surface p-5 md:p-6">
+            <h2 className="font-display text-lg font-semibold text-foreground">Visas covered in this guide</h2>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {coveredCountries.map((c) => (
+                <Link
+                  key={c.code}
+                  href={`/countries/${c.code}`}
+                  className="flex items-center gap-2 rounded-pill border border-card-border bg-background px-3 py-1.5 text-sm font-semibold text-foreground transition-colors hover:border-accent hover:text-accent"
+                >
+                  <img
+                    src={`https://flagcdn.com/w40/${c.code}.png`}
+                    alt=""
+                    className="h-4 w-4 shrink-0 rounded-full object-cover"
+                  />
+                  {c.name} Visa
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="mt-12 border-t border-card-border pt-8">
           <a
@@ -156,6 +172,19 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </a>
         </div>
       </section>
+
+      {nextPosts.length > 0 && (
+        <section className="mx-auto max-w-[1200px] px-5 pb-[100px] md:px-8">
+          <Reveal>
+            <h2 className="font-display text-3xl font-bold text-foreground">More Articles</h2>
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {nextPosts.map((p) => (
+                <BlogCard key={p.slug} post={p} />
+              ))}
+            </div>
+          </Reveal>
+        </section>
+      )}
     </>
   );
 }

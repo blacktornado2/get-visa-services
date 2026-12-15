@@ -11,6 +11,11 @@ import { GuaranteeCard } from "@/components/GuaranteeCard";
 import { TrustBadge } from "@/components/TrustBadge";
 import { Reveal } from "@/components/Reveal";
 import { DocumentList } from "@/components/DocumentList";
+import { stripInlineLinks } from "@/lib/inline-links";
+import { postsForCountry, similarCountries } from "@/lib/related-content";
+import { getPublishedPosts } from "@/server/blog/queries";
+import { BlogCard } from "@/components/BlogCard";
+import { CountryCard } from "@/components/CountryCard";
 
 const difficultyColor: Record<Country["difficulty"], string> = {
   Easy: "text-difficulty-easy",
@@ -81,13 +86,17 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
   const country = await getCountryByCode(code);
   if (!country) notFound();
 
+  const [allCountries, posts] = await Promise.all([getAllCountries(), getPublishedPosts()]);
+  const relatedPosts = postsForCountry(country, posts);
+  const similar = similarCountries(country, allCountries);
+
   const faqJsonLd = country.faqs && {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: country.faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
-      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      acceptedAnswer: { "@type": "Answer", text: stripInlineLinks(faq.answer) },
     })),
   };
 
@@ -235,6 +244,29 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
             <h2 className="font-display text-3xl font-bold text-foreground">Frequently Asked Questions</h2>
             <div className="mt-8">
               <FaqAccordion faqs={country.faqs} />
+            </div>
+          </Reveal>
+        )}
+
+        {relatedPosts.length > 0 && (
+          <Reveal className="mt-20">
+            <h2 className="font-display text-3xl font-bold text-foreground">{country.name} Visa Guides</h2>
+            <p className="mt-2 text-foreground-secondary">Tips and checklists from our blog.</p>
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {relatedPosts.map((post) => (
+                <BlogCard key={post.slug} post={post} />
+              ))}
+            </div>
+          </Reveal>
+        )}
+
+        {similar.length > 0 && (
+          <Reveal className="mt-20">
+            <h2 className="font-display text-3xl font-bold text-foreground">Explore Similar Countries</h2>
+            <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+              {similar.map((c) => (
+                <CountryCard key={c.code} country={c} />
+              ))}
             </div>
           </Reveal>
         )}

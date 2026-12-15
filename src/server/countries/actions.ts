@@ -14,6 +14,10 @@ function revalidateCountry(code: string) {
   revalidatePath(`/countries/${code}`);
   revalidatePath("/countries");
   revalidatePath("/");
+  // Countries feed "Explore similar countries" on every country page and the
+  // "Visas covered" chips on blog posts.
+  revalidatePath("/countries/[code]", "page");
+  revalidatePath("/blog/[slug]", "page");
 }
 
 async function nextDisplayOrder(): Promise<number> {
