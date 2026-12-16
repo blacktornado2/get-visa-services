@@ -1,22 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { isValidEmail, isValidPhone } from "@/lib/validation";
+import { validateContact, type ContactErrors, type ContactFormData } from "@/lib/contact";
+import { sendEnquiry } from "@/server/contact/actions";
 
-type FormState = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  company: string;
-  applicants: string;
-  visaType: string;
-  destination: string;
-  travelDate: string;
-  details: string;
-};
-
-type Errors = Partial<Record<keyof FormState, string>>;
+type FormState = ContactFormData;
+type Errors = ContactErrors;
 
 const initialState: FormState = {
   firstName: "",
@@ -35,21 +24,32 @@ export function ContactForm() {
   const [form, setForm] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<Errors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
+  const [website, setWebsite] = useState("");
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const nextErrors: Errors = {};
-    if (!form.firstName.trim()) nextErrors.firstName = "First name is required";
-    if (!form.lastName.trim()) nextErrors.lastName = "Last name is required";
-    if (!isValidEmail(form.email)) nextErrors.email = "Enter a valid email";
-    if (!isValidPhone(form.phone)) nextErrors.phone = "Enter a valid phone number";
-    if (!form.visaType) nextErrors.visaType = "Select a visa type";
-    if (!form.destination.trim()) nextErrors.destination = "Destination is required";
-
+    if (sending) return;
+    const nextErrors = validateContact(form);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length === 0) {
-      setSubmitted(true);
-      setForm(initialState);
+    setSendError("");
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setSending(true);
+    try {
+      const result = await sendEnquiry(form, website);
+      if (result.ok) {
+        setSubmitted(true);
+        setForm(initialState);
+      } else {
+        if (result.errors) setErrors(result.errors);
+        setSendError(result.message ?? "");
+      }
+    } catch {
+      setSendError("Sorry, we couldn't send your enquiry. Please call or WhatsApp us on +91 98105 45760.");
+    } finally {
+      setSending(false);
     }
   }
 
@@ -66,6 +66,17 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="rounded-card border border-card-border bg-surface p-8">
+      {/* Honeypot: hidden from people, filled in by spam bots. */}
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-px w-px opacity-0"
+      />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <input
@@ -159,10 +170,16 @@ export function ContactForm() {
       </div>
       <button
         type="submit"
-        className="mt-6 w-full rounded-btn bg-[linear-gradient(135deg,var(--gradient-cta-start),var(--gradient-cta-end))] py-3 text-sm font-semibold text-white md:w-auto md:px-8"
+        disabled={sending}
+        className="mt-6 w-full rounded-btn bg-[linear-gradient(135deg,var(--gradient-cta-start),var(--gradient-cta-end))] py-3 text-sm font-semibold text-white disabled:opacity-70 md:w-auto md:px-8"
       >
-        Submit Inquiry — We&apos;ll Call You Back
+        {sending ? "Sending…" : <>Submit Inquiry — We&apos;ll Call You Back</>}
       </button>
+      {sendError && (
+        <p role="alert" className="mt-3 text-sm text-difficulty-hard">
+          {sendError}
+        </p>
+      )}
       <p className="mt-3 text-xs text-foreground-secondary">🔒 Your information is confidential. No spam — ever.</p>
     </form>
   );

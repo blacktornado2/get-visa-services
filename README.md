@@ -68,6 +68,12 @@ Pages are statically generated. Saving in `/admin` revalidates the affected page
 changes appear right away. **Editing the database directly does not** — those changes
 show up after the next deploy (push to `main`).
 
+## Contact form emails
+
+Each submission of the form on `/contact` is emailed to `mktg.getvisaservices@gmail.com` through [Resend](https://resend.com), with the visitor's address as Reply-To. Set `RESEND_API_KEY` in Vercel (and in `.env` to try it locally), then redeploy. Without the key the form shows an error asking people to call or WhatsApp.
+
+Until a domain is verified in Resend, mail comes from `onboarding@resend.dev`, and Resend only delivers it to the email the Resend account was created with, so sign up with `mktg.getvisaservices@gmail.com`. After verifying a domain, set `CONTACT_FROM_EMAIL` (e.g. `GVS Website <enquiries@yourdomain>`). `CONTACT_TO_EMAIL` changes the recipient.
+
 ## Mobile-first
 
 Write styles for phones first and add `md:` (768px) overrides for desktop. Several
