@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const COMPANY_LINKS = [
   { href: "/about", label: "About Us" },
+  { href: "/visa-consultant-gurgaon", label: "Visa Consultant in Gurgaon" },
   { href: "/#testimonials", label: "Testimonials" },
   { href: "/#faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
@@ -19,7 +20,13 @@ export function Footer() {
           </p>
           <p className="mt-4 text-sm text-white/70">📞 +91 98105 45760</p>
           <p className="text-sm text-white/70">✉ ggn@getvisaservices.in</p>
-          <p className="text-sm text-white/70">📍 Gurgaon · Noida · Kolkata</p>
+          <p className="text-sm text-white/70">
+            📍{" "}
+            <Link href="/visa-consultant-gurgaon" className="underline-offset-2 hover:underline">
+              Gurgaon
+            </Link>{" "}
+            · Noida · Kolkata
+          </p>
         </div>
 
         <div>

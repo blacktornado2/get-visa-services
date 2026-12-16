@@ -41,7 +41,12 @@ export function HomeContent({
   return (
     <>
       <section id="countries" className="mx-auto max-w-[1200px] px-8 pb-[50px] pt-[70px]">
-        <h2 className="text-center font-display text-5xl font-bold text-foreground">Popular Countries</h2>
+        {/* The page's only <h1>: carries the "visa consultant in Gurgaon" search phrase without
+            changing the look of the section, styled like the site's other small eyebrow labels. */}
+        <h1 className="text-center text-xs font-semibold uppercase tracking-[2px] text-accent">
+          Visa Consultant in Gurgaon · Get Visa Services
+        </h1>
+        <h2 className="mt-2 text-center font-display text-5xl font-bold text-foreground">Popular Countries</h2>
         <p className="mx-auto mt-4 max-w-xl text-center text-foreground-secondary">
           Trusted visa support for the destinations Indian travelers book most.
         </p>
@@ -73,16 +78,22 @@ export function HomeContent({
         <Reveal>
           <h2 className="font-display text-4xl font-bold text-foreground">India&apos;s Most Trusted Visa Service Partner</h2>
           <p className="mt-4 max-w-2xl text-foreground-secondary">
-            A trusted extension of Vagabond Holidays, GVS has grown from its Gurgaon headquarters into a consultancy
-            trusted by travellers and corporates across India.
+            A trusted extension of Vagabond Holidays, GVS has grown from its Gurgaon headquarters in Udyog Vihar,
+            Sector 18 into a visa consultancy trusted by travellers and corporates across Gurugram, Delhi NCR and the
+            rest of India.
           </p>
           <p className="mt-4 max-w-2xl text-foreground-secondary">
             We cover visa requirements for 150+ countries, backed by consultants who track embassy rules daily so your
             application is never based on outdated information.
           </p>
-          <a href="/about" className="mt-4 inline-block text-sm font-semibold text-accent">
-            Talk to an Expert →
-          </a>
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            <a href="/about" className="text-sm font-semibold text-accent">
+              Talk to an Expert →
+            </a>
+            <a href="/visa-consultant-gurgaon" className="text-sm font-semibold text-accent">
+              Visit Our Gurgaon Office →
+            </a>
+          </div>
         </Reveal>
         <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
           {[

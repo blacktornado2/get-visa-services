@@ -15,6 +15,8 @@ function revalidateCountry(code: string) {
   revalidatePath(`/countries/${code}`);
   revalidatePath("/countries");
   revalidatePath("/");
+  // The Gurgaon page lists the popular countries.
+  revalidatePath("/visa-consultant-gurgaon");
   // Countries feed "Explore similar countries" on every country page and the
   // "Visas covered" chips on blog posts.
   revalidatePath("/countries/[code]", "page");

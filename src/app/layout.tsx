@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/contexts/theme-context";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { SITE_URL, businessJsonLd, websiteJsonLd, jsonLdString } from "@/lib/business";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -18,51 +19,34 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
 });
 
+const HOME_TITLE = "Visa Consultant in Gurgaon | GVS – Get Visa Services";
+const HOME_DESCRIPTION =
+  "GVS is a visa consultant in Gurgaon (Udyog Vihar, Sector 18) helping Indian travellers and corporates with tourist, business, Schengen and e-Visas for 40+ countries. Free consultation.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://getvisaservices.in"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "GVS – Get Visa Services | Tourist Visa Experts for Indian Travellers",
+    default: HOME_TITLE,
     template: "%s | GVS – Get Visa Services",
   },
-  description:
-    "Fast, transparent visa assistance for Indian travellers and corporates — e-Visas, embassy visas, and end-to-end document support for 40+ destinations.",
+  description: HOME_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "GVS – Get Visa Services",
     locale: "en_IN",
     url: "/",
-    title: "GVS – Get Visa Services | Tourist Visa Experts for Indian Travellers",
-    description:
-      "Fast, transparent visa assistance for Indian travellers and corporates — e-Visas, embassy visas, and end-to-end document support for 40+ destinations.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: [{ url: "/gvs-visas-on-time-banner.png", width: 1088, height: 371, alt: "GVS – Visas On Time, Guaranteed" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "GVS – Get Visa Services",
-    description: "Fast, transparent visa assistance for Indian travellers and corporates.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: ["/gvs-visas-on-time-banner.png"],
   },
   robots: { index: true, follow: true },
-};
-
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "TravelAgency",
-  name: "GVS – Get Visa Services",
-  url: "https://getvisaservices.in",
-  logo: "https://getvisaservices.in/gvs-icon.png",
-  parentOrganization: { "@type": "Organization", name: "Vagabond Holidays" },
-  telephone: "+91-98105-45760",
-  email: "ggn@getvisaservices.in",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Wework, Blue 1 Square, Udyog Vihar Phase 4 Rd, Phase IV, Sector 18",
-    addressLocality: "Gurugram",
-    addressRegion: "Haryana",
-    postalCode: "122015",
-    addressCountry: "IN",
-  },
 };
 
 const noFlashThemeScript = `(function(){try{var t=localStorage.getItem('gvs-theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
@@ -72,10 +56,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${playfair.variable} ${jakarta.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: noFlashThemeScript }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(businessJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(websiteJsonLd) }} />
       </head>
       <body className="font-body">
         <ThemeProvider>

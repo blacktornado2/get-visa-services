@@ -220,6 +220,7 @@ describe("deleteCountry", () => {
     expect(result.ok).toBe(true);
     expect(del).toHaveBeenCalled();
     expect(revalidatePath.mock.calls.map((c) => c[0])).toContain("/countries");
+    expect(revalidatePath.mock.calls.map((c) => c[0])).toContain("/visa-consultant-gurgaon");
   });
 
   it("deletes the country's blob(s) once the row is gone", async () => {
