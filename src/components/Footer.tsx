@@ -16,7 +16,7 @@ export function Footer() {
           {/* The lockup already carries the wordmark, so no adjacent text label. */}
           <img src="/gvs-logo.png" alt="Get Visa Services" className="h-16 w-auto object-contain" />
           <p className="mt-4 text-sm text-white/70">
-            A trusted extension of Vagabond Holidays, serving travellers and corporates since 2017.
+            A trusted extension of Vagabond Holidays (est. 2017), serving travellers and corporates since 2022.
           </p>
           <p className="mt-4 text-sm text-white/70">📞 +91 98105 45760</p>
           <p className="text-sm text-white/70">✉ ggn@getvisaservices.in</p>

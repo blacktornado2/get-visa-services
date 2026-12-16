@@ -7,7 +7,7 @@ import { CtaBanner } from "@/components/CtaBanner";
 export const metadata: Metadata = {
   title: "About Us — A Trusted Extension of Vagabond Holidays",
   description:
-    "GVS is a Gurgaon-based visa consultancy founded in 2017, delivering reliable, transparent visa solutions for individuals, families, and corporates across India.",
+    "GVS is a Gurgaon-based visa consultancy launched in 2022 by Vagabond Holidays (est. 2017), delivering reliable, transparent visa solutions for individuals, families, and corporates across India.",
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About GVS — A Trusted Extension of Vagabond Holidays",
@@ -63,8 +63,8 @@ export default function AboutPage() {
             </h2>
             <p className="mt-4 text-foreground-secondary">
               GVS - Get Visa Services is a trusted extension of Vagabond Holidays, founded in Gurgaon in 2017 by
-              Himanshu Khatri, and has since grown into a dedicated visa consultancy for individuals, families, and
-              corporates across India.
+              Himanshu Khatri. Launched in 2022, GVS has grown into a dedicated visa consultancy for individuals,
+              families, and corporates across India.
             </p>
             <p className="mt-4 text-foreground-secondary">
               Our mission is to provide reliable, transparent, and hassle-free visa solutions through expert

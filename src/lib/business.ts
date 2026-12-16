@@ -11,8 +11,10 @@ export const BUSINESS = {
   phoneE164: "+91-98105-45760",
   phoneHref: "tel:+919810545760",
   email: "ggn@getvisaservices.in",
-  foundingYear: "2017",
-  hoursDisplay: "Mon–Sat, 9am–7pm IST",
+  // GVS itself launched in 2022; its parent, Vagabond Holidays, dates from 2017.
+  foundingYear: "2022",
+  parentFoundingYear: "2017",
+  hoursDisplay: "Mon–Sat, 9am–6:30pm IST",
   address: {
     streetAddress: "Wework, Blue 1 Square, Udyog Vihar Phase 4 Rd, Phase IV, Sector 18",
     addressLocality: "Gurugram",
@@ -36,7 +38,7 @@ export const businessJsonLd = {
   url: SITE_URL,
   logo: `${SITE_URL}/gvs-icon.png`,
   image: `${SITE_URL}/gvs-visas-on-time-banner.png`,
-  parentOrganization: { "@type": "Organization", name: "Vagabond Holidays" },
+  parentOrganization: { "@type": "Organization", name: "Vagabond Holidays", foundingDate: BUSINESS.parentFoundingYear },
   foundingDate: BUSINESS.foundingYear,
   telephone: BUSINESS.phoneE164,
   email: BUSINESS.email,
@@ -49,7 +51,7 @@ export const businessJsonLd = {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
       opens: "09:00",
-      closes: "19:00",
+      closes: "18:30",
     },
   ],
   areaServed: [

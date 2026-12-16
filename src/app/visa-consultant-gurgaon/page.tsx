@@ -119,8 +119,9 @@ export default async function GurgaonPage() {
           <h1 className="mt-4 font-display text-4xl font-bold md:text-5xl">Visa Consultant in Gurgaon</h1>
           <p className="mt-4 max-w-2xl text-white/80">
             Get Visa Services (GVS) is a Gurgaon-based visa consultancy, serving travellers and companies across
-            Gurugram since {BUSINESS.foundingYear}. Tourist, business, Schengen and e-Visas for 40+ countries,
-            handled end to end from our Udyog Vihar office.
+            Gurugram since {BUSINESS.foundingYear} and backed by Vagabond Holidays, in travel since{" "}
+            {BUSINESS.parentFoundingYear}. Tourist, business, Schengen and e-Visas for 40+ countries, handled end to
+            end from our Udyog Vihar office.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link

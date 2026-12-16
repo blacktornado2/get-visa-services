@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { OfficeCard } from "@/components/OfficeCard";
 import { StatTile } from "@/components/StatTile";
+import { BUSINESS } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Contact Us — Free Visa Consultation",
@@ -45,7 +46,7 @@ export default function ContactPage() {
               ggn@getvisaservices.in
             </a>
             <p className="mt-4 text-sm text-foreground-secondary">Working Hours</p>
-            <p className="font-display text-lg font-semibold text-foreground">Mon–Sat, 9am–7pm IST</p>
+            <p className="font-display text-lg font-semibold text-foreground">{BUSINESS.hoursDisplay}</p>
           </div>
           <StatTile value="2 hrs" label="Average Response Time" />
           {OFFICES.map((office) => (
